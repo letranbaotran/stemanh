@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Target, RefreshCw, BookOpen, AlertTriangle } from 'lucide-react';
+import { Target, RefreshCw, BookOpen, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { api } from '../services/api';
 import QuizRunner from '../components/QuizRunner';
 
@@ -28,6 +28,16 @@ export default function SmartReviewPage({ analytics, onRefreshState, onNavigate,
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {onNavigate && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('home')}>
+            <ArrowLeft size={14} /> Quay lại màn hình chính
+          </button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate('analytics')}>
+            Xem Phân tích lỗ hổng (Analytics) →
+          </button>
+        </div>
+      )}
       <div className="card" style={{ padding: '1.15rem 1.35rem' }}>
         <h2 style={{ marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <Target size={23} color="var(--primary)" /> SMART REVIEW – Ôn tập thông minh dựa trên dữ liệu

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart3, TrendingUp, AlertCircle, CheckCircle2, Brain, RotateCcw } from 'lucide-react';
+import { BarChart3, TrendingUp, AlertCircle, CheckCircle2, Brain, RotateCcw, ArrowLeft } from 'lucide-react';
 import { api } from '../services/api';
 
 function TagAccuracyChart({ tags }) {
@@ -120,6 +120,13 @@ export default function AnalyticsPage({ analytics, appState, onRefreshState, onN
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {onNavigate && (
+        <div>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('home')}>
+            <ArrowLeft size={14} /> Quay lại màn hình chính
+          </button>
+        </div>
+      )}
       <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div>
           <h2 style={{ marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

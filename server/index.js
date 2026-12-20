@@ -219,11 +219,34 @@ app.post('/api/vocab/lookup', async (req, res) => {
 
     const entries = await resp.json();
     const first = entries[0];
-    const phoneticObj = (first.phonetics || []).find((p) => p.text) || {};
-    const audioObj = (first.phonetics || []).find((p) => p.audio) || {};
-    const meanings = (first.meanings || []).slice(0, 3);
+    const allMeanings = entries.flatMap((e) => e.meanings || []);
+    const phoneticObj = entries.flatMap((e) => e.phonetics || []).find((p) => p.text) || {};
+    const audioObj = entries.flatMap((e) => e.phonetics || []).find((p) => p.audio) || {};
+
+    // Prefer adjective/verb/noun/adverb over obscure meanings if multiple exist
+    const posOrder = ['adjective', 'verb', 'noun', 'adverb'];
+    const sortedMeanings = [...allMeanings].sort((a, b) => {
+      const ia = posOrder.indexOf(a.partOfSpeech);
+      const ib = posOrder.indexOf(b.partOfSpeech);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+    const meanings = sortedMeanings.slice(0, 4);
     const firstMeaning = meanings[0] || {};
-    const firstDef = (firstMeaning.definitions || [])[0] || {};
+    const firstDef = (firstMeaning.definitions || []).find((d) => d.example) || (firstMeaning.definitions || [])[0] || {};
+
+    const uniqueList = (arr) => [...new Set(arr.filter(Boolean))];
+    const synonyms = uniqueList(
+      allMeanings.flatMap((m) => [
+        ...(m.synonyms || []),
+        ...(m.definitions || []).flatMap((d) => d.synonyms || [])
+      ])
+    ).slice(0, 8);
+    const antonyms = uniqueList(
+      allMeanings.flatMap((m) => [
+        ...(m.antonyms || []),
+        ...(m.definitions || []).flatMap((d) => d.antonyms || [])
+      ])
+    ).slice(0, 8);
 
     return res.json({
       ok: true,
@@ -233,10 +256,10 @@ app.post('/api/vocab/lookup', async (req, res) => {
         ipa: first.phonetic || phoneticObj.text || '',
         audioUrl: audioObj.audio || '',
         pos: firstMeaning.partOfSpeech || '',
-        viMeaning: 'Chưa có bản dịch tiếng Việt tự động (kết quả từ từ điển Anh-Anh xác thực)',
+        viMeaning: 'Kết quả từ từ điển Anh-Anh (bấm AI Chat để dịch/giải thích tiếng Việt nhanh)',
         enDefinition: firstDef.definition || '',
-        synonyms: meanings.flatMap((m) => m.synonyms || []).slice(0, 6),
-        antonyms: meanings.flatMap((m) => m.antonyms || []).slice(0, 6),
+        synonyms,
+        antonyms,
         wordFamily: null,
         examples: firstDef.example
           ? [{ en: firstDef.example, vi: '(Ví dụ nguyên bản từ từ điển Anh-Anh)' }]

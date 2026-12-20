@@ -92,20 +92,6 @@ export default function GrammarPage({ onRefreshState, onAskAi }) {
               </div>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <span className="badge badge-blue">{selectedTopic.level.toUpperCase()}</span>
-                {onAskAi && (
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={() =>
-                      onAskAi({
-                        mode: 'grammar',
-                        prompt: `Hãy giải thích thêm và cho 3 ví dụ nâng cao về chuyên đề "${selectedTopic.title} (${selectedTopic.viTitle})".`
-                      })
-                    }
-                  >
-                    <Sparkles size={14} /> Hỏi AI về chuyên đề này
-                  </button>
-                )}
               </div>
             </div>
 

@@ -1,7 +1,10 @@
 // Verified Vocabulary, Word Family, Topic & Exercise Dataset for STEM ENGLISH
 // All linguistic entries (IPA, POS, forms, examples) are standard verified English forms.
+import { EXTRA_CURATED_DICTIONARY, EXTRA_WORD_FAMILIES } from './extraVocabularyData';
+import { COMMON_500_DICTIONARY_MAP } from './common500Vocabulary';
+import { TOPIC_EXTRA_WORDS } from './topicExtraWords';
 
-export const CURATED_DICTIONARY = {
+const BASE_CURATED_DICTIONARY = {
   success: {
     word: 'success',
     ipa: '/səkˈses/',
@@ -638,6 +641,32 @@ export const CURATED_DICTIONARY = {
   }
 };
 
+const TOPIC_WORDS_DICTIONARY_MAP = Object.fromEntries(
+  Object.entries(TOPIC_EXTRA_WORDS).flatMap(([topicId, list]) =>
+    list.map((w) => [
+      w.word.toLowerCase(),
+      {
+        word: w.word.toLowerCase(),
+        ipa: '',
+        pos: w.pos,
+        viMeaning: w.vi,
+        synonyms: w.synonyms,
+        antonyms: w.antonyms,
+        wordFamily: null,
+        examples: [],
+        usage: `Thuộc chủ đề ${topicId.toUpperCase()} • Từ loại: ${w.pos}.`
+      }
+    ])
+  )
+);
+
+export const CURATED_DICTIONARY = {
+  ...TOPIC_WORDS_DICTIONARY_MAP,
+  ...COMMON_500_DICTIONARY_MAP,
+  ...BASE_CURATED_DICTIONARY,
+  ...EXTRA_CURATED_DICTIONARY
+};
+
 export const WORD_FAMILIES = [
   {
     root: 'Success',
@@ -746,10 +775,11 @@ export const WORD_FAMILIES = [
     adjective: 'analytical',
     adverb: 'analytically',
     example: 'Data analysis requires analytical thinking to analyze results.'
-  }
+  },
+  ...EXTRA_WORD_FAMILIES
 ];
 
-export const VOCABULARY_TOPICS = [
+const BASE_VOCABULARY_TOPICS = [
   {
     id: 'education',
     name: 'Education',
@@ -895,6 +925,22 @@ export const VOCABULARY_TOPICS = [
     ]
   }
 ];
+
+export const VOCABULARY_TOPICS = BASE_VOCABULARY_TOPICS.map((topic) => {
+  const extra = TOPIC_EXTRA_WORDS[topic.id] || [];
+  const extraByWord = new Map(extra.map((w) => [w.word.toLowerCase(), w]));
+  const merged = topic.words.map((baseWord) => {
+    const match = extraByWord.get(baseWord.word.toLowerCase());
+    return match ? { ...baseWord, synonyms: match.synonyms, antonyms: match.antonyms } : baseWord;
+  });
+  const existingKeys = new Set(topic.words.map((w) => w.word.toLowerCase()));
+  for (const item of extra) {
+    if (!existingKeys.has(item.word.toLowerCase())) {
+      merged.push(item);
+    }
+  }
+  return { ...topic, words: merged };
+});
 
 export const VOCABULARY_EXERCISES = [
   // BEGINNER

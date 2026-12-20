@@ -194,22 +194,6 @@ export default function QuizRunner({
                   <strong>{isCorrect ? 'Chính xác!' : `Chưa đúng. Đáp án đúng: "${q.answer}"`}</strong>
                 </div>
                 {q.explanation && <div style={{ fontSize: '0.88rem' }}>Giải thích: {q.explanation}</div>}
-                {onAskAi && (
-                  <div>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() =>
-                        onAskAi({
-                          mode: 'answer-explain',
-                          prompt: `Hãy giải thích chi tiết câu hỏi sau và vì sao đáp án đúng là "${q.answer}":\n${textPrompt}\nCác lựa chọn: ${(q.options || []).join(', ')}`
-                        })
-                      }
-                    >
-                      <Sparkles size={14} /> Hỏi AI giải thích thêm
-                    </button>
-                  </div>
-                )}
               </div>
             )}
           </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CheckCircle2, GraduationCap, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { STUDY_MODULES, ALL_STUDY_LESSONS } from '../data/studyData';
 import QuizRunner from '../components/QuizRunner';
@@ -12,13 +12,26 @@ const LESSON_SECTIONS = [
   { id: 'minitest', label: 'Mini Test & Summary' }
 ];
 
-export default function StudyPage({ appState, onRefreshState, onAskAi, initialLessonId = '' }) {
-  const [track, setTrack] = useState('basic');
-  const [selectedLessonId, setSelectedLessonId] = useState(
-    initialLessonId || STUDY_MODULES[0].lessons[0].id
-  );
+export default function StudyPage({ appState, onRefreshState, onAskAi, initialLessonId = '', initialTrack = 'basic' }) {
+  const [track, setTrack] = useState(initialTrack === 'advanced' ? 'advanced' : 'basic');
+  const [selectedLessonId, setSelectedLessonId] = useState(() => {
+    if (initialLessonId) return initialLessonId;
+    const targetTrack = initialTrack === 'advanced' ? 'advanced' : 'basic';
+    return STUDY_MODULES.find((m) => m.track === targetTrack)?.lessons[0]?.id || STUDY_MODULES[0].lessons[0].id;
+  });
   const [activeSection, setActiveSection] = useState('intro');
   const [savingDone, setSavingDone] = useState(false);
+
+  useEffect(() => {
+    if (initialTrack === 'basic' || initialTrack === 'advanced') {
+      setTrack(initialTrack);
+      const firstOfTrack = STUDY_MODULES.find((m) => m.track === initialTrack)?.lessons[0];
+      if (firstOfTrack && !initialLessonId) {
+        setSelectedLessonId(firstOfTrack.id);
+        setActiveSection('intro');
+      }
+    }
+  }, [initialTrack, initialLessonId]);
 
   const modules = STUDY_MODULES.filter((m) => m.track === track);
   const currentLesson =
@@ -138,21 +151,6 @@ export default function StudyPage({ appState, onRefreshState, onAskAi, initialLe
               >
                 <CheckCircle2 size={15} /> {isCompleted ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành'}
               </button>
-              {onAskAi && (
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm"
-                  onClick={() =>
-                    onAskAi({
-                      mode: 'grammar',
-                      level: currentLesson.track === 'advanced' ? 'Grade 10-12 / Advanced' : 'Grade 10 / Basic',
-                      prompt: `Hãy giải thích thêm bài học "${currentLesson.title} (${currentLesson.viTitle})" và cho thêm ví dụ dễ hiểu.`
-                    })
-                  }
-                >
-                  <Sparkles size={14} /> Hỏi AI
-                </button>
-              )}
             </div>
           </div>
 

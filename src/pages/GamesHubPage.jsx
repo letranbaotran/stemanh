@@ -46,6 +46,13 @@ export default function GamesHubPage({ analytics, onRefreshState, onNavigate, on
   // Split 2-Game Selection Screen
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {onNavigate && (
+        <div>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigate('home')}>
+            <ArrowLeft size={14} /> Quay lại màn hình chính
+          </button>
+        </div>
+      )}
       <div className="card" style={{ textAlign: 'center', background: 'linear-gradient(135deg, #eff6ff 0%, #fdf2f8 100%)', borderColor: '#bfdbfe' }}>
         <span className="badge badge-blue" style={{ marginBottom: '0.4rem' }}>🎮 GAME-BASED LEARNING</span>
         <h2 style={{ margin: '0.2rem 0 0.35rem', color: '#1e293b' }}>Chọn chế độ Trò chơi Tiếng Anh</h2>

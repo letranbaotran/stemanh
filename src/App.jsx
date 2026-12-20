@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Home, GraduationCap, BookOpen, CheckSquare, Dumbbell, Zap,
-  Sparkles, BarChart3, Target, HelpCircle, Gamepad2, Menu, X
+  Home, GraduationCap, Target, Gamepad2, Layers, Menu, X
 } from 'lucide-react';
 import { api } from './services/api';
 
@@ -19,24 +18,23 @@ import GamesHubPage from './pages/GamesHubPage';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'study', label: 'Study', icon: GraduationCap },
-  { id: 'vocabulary', label: 'Vocabulary', icon: BookOpen },
-  { id: 'grammar', label: 'Grammar', icon: CheckSquare },
-  { id: 'exercises', label: 'Exercises', icon: Dumbbell },
-  { id: 'quick-test', label: 'Quick Test', icon: Zap },
-  { id: 'games', label: 'Games', icon: Gamepad2 },
-  { id: 'ai-assistant', label: 'AI Assistant', icon: Sparkles },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'smart-review', label: 'Smart Review', icon: Target },
-  { id: 'how-to-use', label: 'How To Use', icon: HelpCircle }
+  { id: 'study-hub', label: 'Học tập', icon: GraduationCap },
+  { id: 'games', label: 'Game', icon: Gamepad2 },
+  { id: 'skills-hub', label: '3 kỹ năng', icon: Layers },
+  { id: 'smart-review', label: 'Lỗ hổng & Ôn tập', icon: Target }
 ];
+
+const STUDY_SUBPAGES = new Set(['study', 'vocabulary', 'grammar', 'exercises', 'quick-test']);
 
 export default function App() {
   const [page, setPage] = useState('home');
+  const [homeView, setHomeView] = useState('root'); // 'root' | 'study-menu' | 'skills-menu'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [appState, setAppState] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [lookupWordIntent, setLookupWordIntent] = useState('');
+  const [studyTrackIntent, setStudyTrackIntent] = useState('basic');
+  const [gamesModeIntent, setGamesModeIntent] = useState(null);
   const [aiPrefill, setAiPrefill] = useState(null);
 
   const refreshState = useCallback(async () => {
@@ -53,10 +51,43 @@ export default function App() {
     refreshState();
   }, [refreshState]);
 
-  const handleNavigate = (targetPage) => {
+  const handleNavigate = (targetPage, options = {}) => {
+    if (targetPage === 'study-hub') {
+      setPage('home');
+      setHomeView('study-menu');
+      setMobileMenuOpen(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (targetPage === 'skills-hub') {
+      setPage('home');
+      setHomeView('skills-menu');
+      setMobileMenuOpen(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (targetPage === 'home') {
+      setHomeView(options.homeView || 'root');
+    }
+    if (options.studyTrack) {
+      setStudyTrackIntent(options.studyTrack);
+    }
+    if (options.gamesMode !== undefined) {
+      setGamesModeIntent(options.gamesMode);
+    } else if (targetPage === 'games') {
+      setGamesModeIntent(null);
+    }
     setPage(targetPage);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const isNavItemActive = (itemId) => {
+    if (itemId === 'home') return page === 'home' && homeView === 'root';
+    if (itemId === 'study-hub') return (page === 'home' && homeView === 'study-menu') || STUDY_SUBPAGES.has(page);
+    if (itemId === 'skills-hub') return page === 'home' && homeView === 'skills-menu';
+    if (itemId === 'smart-review') return page === 'smart-review' || page === 'analytics';
+    return page === itemId;
   };
 
   const handleLookupFromHome = (word) => {
@@ -66,7 +97,6 @@ export default function App() {
 
   const handleAskAi = (payload) => {
     setAiPrefill({ ...payload, _ts: Date.now() });
-    handleNavigate('ai-assistant');
   };
 
   return (
@@ -98,7 +128,7 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  className={`nav-btn ${page === item.id ? 'active' : ''}`}
+                  className={`nav-btn ${isNavItemActive(item.id) ? 'active' : ''}`}
                   onClick={() => handleNavigate(item.id)}
                 >
                   <Icon size={15} />
@@ -113,8 +143,12 @@ export default function App() {
       <main key={page} className="container" style={{ flex: 1 }}>
         {page === 'home' && (
           <HomePage
+            view={homeView}
+            onChangeView={setHomeView}
             onNavigate={handleNavigate}
             onLookupWord={handleLookupFromHome}
+            onAskAi={handleAskAi}
+            onRefreshState={refreshState}
             analytics={analytics}
             appState={appState}
           />
@@ -124,6 +158,7 @@ export default function App() {
             appState={appState}
             onRefreshState={refreshState}
             onAskAi={handleAskAi}
+            initialTrack={studyTrackIntent}
           />
         )}
         {page === 'vocabulary' && (
@@ -176,6 +211,7 @@ export default function App() {
             onRefreshState={refreshState}
             onNavigate={handleNavigate}
             onAskAi={handleAskAi}
+            initialMode={gamesModeIntent}
           />
         )}
         {page === 'how-to-use' && <HowToUsePage />}
