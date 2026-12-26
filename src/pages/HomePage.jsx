@@ -535,17 +535,7 @@ export default function HomePage({ view = 'root', onChangeView, onNavigate, onLo
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
       {/* Hero Gamified Island Map + Cute Kitty Mascot */}
-      <section
-        style={{
-          borderRadius: '30px',
-          overflow: 'hidden',
-          border: '3px solid #ffffff',
-          boxShadow: '0 20px 44px rgba(56, 189, 248, 0.28)',
-          background: 'linear-gradient(180deg, #e0f2fe 0%, #bae6fd 32%, #7dd3fc 58%, #38bdf8 80%, #0ea5e9 100%)',
-          position: 'relative',
-          padding: '1.25rem 1.5rem 1.5rem'
-        }}
-      >
+      <section className="home-hero" aria-labelledby="home-hero-title">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.65rem' }}>
           <span className="badge" style={{ background: 'rgba(255,255,255,0.96)', color: '#0369a1', fontSize: '0.84rem', boxShadow: '0 4px 10px rgba(15,23,42,0.08)' }}>
             🐱 Mochi’s Smart Learning Island
@@ -581,6 +571,12 @@ export default function HomePage({ view = 'root', onChangeView, onNavigate, onLo
               CONTINUE ADVENTURE →
             </button>
           </div>
+        </div>
+
+        <div className="home-hero-copy">
+          <span className="home-eyebrow">YOUR ENGLISH LEARNING JOURNEY</span>
+          <h1 id="home-hero-title">Học tiếng Anh thông minh,<br />tiến bộ mỗi ngày.</h1>
+          <p>Học từ vựng, ngữ pháp và kỹ năng theo lộ trình của riêng bạn — từng bước nhỏ tạo nên tiến bộ lớn.</p>
         </div>
 
         {/* Rich Illustrated Island Path + Cute Waving Kitty */}

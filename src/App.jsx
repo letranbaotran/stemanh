@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Home, GraduationCap, Target, Gamepad2, Layers, Menu, X
+  Home, GraduationCap, Target, Gamepad2, Layers, Menu, X,
+  BarChart3, Sparkles, CircleHelp
 } from 'lucide-react';
 import { api } from './services/api';
 
@@ -21,7 +22,10 @@ const NAV_ITEMS = [
   { id: 'study-hub', label: 'Học tập', icon: GraduationCap },
   { id: 'games', label: 'Game', icon: Gamepad2 },
   { id: 'skills-hub', label: '3 kỹ năng', icon: Layers },
-  { id: 'smart-review', label: 'Lỗ hổng & Ôn tập', icon: Target }
+  { id: 'smart-review', label: 'Smart Review', icon: Target },
+  { id: 'analytics', label: 'Phân tích', icon: BarChart3 },
+  { id: 'ai-assistant', label: 'AI Assistant', icon: Sparkles },
+  { id: 'how-to-use', label: 'Hướng dẫn', icon: CircleHelp }
 ];
 
 const STUDY_SUBPAGES = new Set(['study', 'vocabulary', 'grammar', 'exercises', 'quick-test']);
@@ -86,7 +90,7 @@ export default function App() {
     if (itemId === 'home') return page === 'home' && homeView === 'root';
     if (itemId === 'study-hub') return (page === 'home' && homeView === 'study-menu') || STUDY_SUBPAGES.has(page);
     if (itemId === 'skills-hub') return page === 'home' && homeView === 'skills-menu';
-    if (itemId === 'smart-review') return page === 'smart-review' || page === 'analytics';
+    if (itemId === 'smart-review') return page === 'smart-review';
     return page === itemId;
   };
 
@@ -100,36 +104,40 @@ export default function App() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="app-shell">
       <header className="topbar">
         <div className="topbar-inner">
-          <div className="brand" onClick={() => handleNavigate('home')}>
+          <button type="button" className="brand" onClick={() => handleNavigate('home')} aria-label="STEM English - Trang chủ">
             <div className="brand-badge" aria-hidden="true">🐱</div>
             <div>
               <span className="brand-title">STEM ENGLISH</span>
               <span className="brand-sub">✨ Kitty Study Buddy</span>
             </div>
-          </div>
+          </button>
 
           <button
             type="button"
             className="mobile-menu-btn"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="primary-navigation"
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            <span>Menu</span>
+            <span>{mobileMenuOpen ? 'Đóng' : 'Danh mục'}</span>
           </button>
 
-          <nav className={`nav-links ${mobileMenuOpen ? 'open' : ''}`}>
+          <nav id="primary-navigation" aria-label="Điều hướng chính" className={`nav-links ${mobileMenuOpen ? 'open' : ''}`}>
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
+              const active = isNavItemActive(item.id);
               return (
                 <button
                   key={item.id}
                   type="button"
-                  className={`nav-btn ${isNavItemActive(item.id) ? 'active' : ''}`}
+                  className={`nav-btn ${active ? 'active' : ''}`}
                   onClick={() => handleNavigate(item.id)}
+                  aria-current={active ? 'page' : undefined}
                 >
                   <Icon size={15} />
                   <span>{item.label}</span>
@@ -140,7 +148,7 @@ export default function App() {
         </div>
       </header>
 
-      <main key={page} className="container" style={{ flex: 1 }}>
+      <main key={page} className="container">
         {page === 'home' && (
           <HomePage
             view={homeView}
@@ -217,8 +225,9 @@ export default function App() {
         {page === 'how-to-use' && <HowToUsePage />}
       </main>
 
-      <footer style={{ borderTop: '1.5px solid #e0f2fe', background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(10px)', padding: '1rem 1.25rem', textAlign: 'center', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-        <span style={{ fontWeight: 700, color: '#2563eb' }}>🐱 STEM ENGLISH</span> • Smart English Learning &amp; Intelligent Educational Platform • Dự án STEM / KHKT THPT
+      <footer className="app-footer">
+        <span className="app-footer-brand">🐱 STEM ENGLISH</span>
+        <span>Smart English Learning • Dự án STEM / KHKT THPT</span>
       </footer>
     </div>
   );
