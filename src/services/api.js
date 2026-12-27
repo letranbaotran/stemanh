@@ -7,9 +7,23 @@ const DEFAULT_LOCAL = {
   completedLessons: [],
   lookupHistory: [],
   favorites: [],
+  learnedWords: [],
   learningHistory: [],
   testResults: [],
   dungeon: { character: null },
+  streak: {
+    count: 0,
+    lastCheckInDate: null,
+    history: []
+  },
+  englishDungeon: {
+    xp: 0,
+    level: 1,
+    unlockedRooms: ['room-school'],
+    completedRooms: [],
+    achievements: [],
+    roomStars: {}
+  },
   games: { highScores: {}, xp: 0, achievements: [], history: [] }
 };
 
@@ -232,6 +246,52 @@ export const api = {
         return { ok: true, favorites: db.favorites };
       }
     ).then((r) => r.data),
+  getLearnedWords: () => {
+    const db = readLocal();
+    return db.learnedWords || [];
+  },
+  toggleLearnedWord: (word) => {
+    const clean = (word || '').trim().toLowerCase();
+    const db = readLocal();
+    const current = db.learnedWords || [];
+    db.learnedWords = current.includes(clean)
+      ? current.filter((w) => w !== clean)
+      : [clean, ...current];
+    writeLocal(db);
+    return Promise.resolve({ ok: true, learnedWords: db.learnedWords });
+  },
+  getEnglishDungeonProgress: () => {
+    const db = readLocal();
+    return db.englishDungeon || DEFAULT_LOCAL.englishDungeon;
+  },
+  getStreak: () => {
+    const db = readLocal();
+    return db.streak || DEFAULT_LOCAL.streak;
+  },
+  checkInStreak: () => {
+    const db = readLocal();
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const cur = db.streak || { count: 0, lastCheckInDate: null, history: [] };
+    if (cur.lastCheckInDate === today) {
+      return cur;
+    }
+    const nextCount = cur.lastCheckInDate === yesterday ? (cur.count || 0) + 1 : 1;
+    const nextHistory = cur.history.includes(today) ? cur.history : [...cur.history, today].slice(-30);
+    db.streak = {
+      count: nextCount,
+      lastCheckInDate: today,
+      history: nextHistory
+    };
+    writeLocal(db);
+    return db.streak;
+  },
+  saveEnglishDungeonProgress: (progress) => {
+    const db = readLocal();
+    db.englishDungeon = { ...DEFAULT_LOCAL.englishDungeon, ...progress };
+    writeLocal(db);
+    return Promise.resolve({ ok: true, englishDungeon: db.englishDungeon });
+  },
   getAnalytics: () => request('/intelligence/analytics', {}, () => computeLocalAnalytics(readLocal())).then((r) => r.data),
   getRecommendations: ({ count = 8, topic = 'all', level = '' } = {}) => {
     const params = new URLSearchParams({ count: String(count), topic });

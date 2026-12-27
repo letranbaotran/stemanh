@@ -192,6 +192,150 @@ export const STUDY_MODULES = [
           { id: 'bm6', question: 'They ______ each other for ten years.', options: ['have known', 'knew', 'know', 'are knowing'], answer: 'have known', explanation: 'Có "for ten years" -> have known.' }
         ],
         summary: 'Present Perfect = have/has + V3/V-ed; nhớ cặp since (mốc) và for (khoảng).'
+      }),
+      makeLesson({
+        id: 'b-present-perfect-continuous',
+        track: 'basic',
+        moduleId: 'basic-m1',
+        moduleTitle: 'MODULE 1: BASIC TENSES',
+        title: 'Present Perfect Continuous',
+        viTitle: 'Thì Hiện tại hoàn thành tiếp diễn',
+        topic: 'english-tenses',
+        tags: ['tenses', 'present-perfect-continuous'],
+        introduction: 'Nhấn mạnh tính liên tục của hành động bắt đầu trong quá khứ và vẫn đang kéo dài tới hiện tại.',
+        objectives: ['Nắm công thức have/has + been + V-ing', 'Phân biệt với Present Perfect khi nhấn mạnh thời gian kéo dài'],
+        theory: 'S + have/has + been + V-ing. Dấu hiệu: all morning, for hours, since + mốc thời gian, how long.',
+        examples: [
+          { en: 'I have been studying English for two hours.', vi: 'Tôi đã và đang học tiếng Anh liên tục được 2 tiếng rồi.' }
+        ],
+        commonMistakes: ['Quên "been" giữa have/has và V-ing.'],
+        practice: [
+          { id: 'bp-ppc1', question: 'She ______ been practicing piano all afternoon.', options: ['has', 'have', 'is', 'was'], answer: 'has', explanation: 'Chủ ngữ số ít "She" dùng "has been + V-ing".' }
+        ],
+        miniTest: [
+          { id: 'bm-ppc1', question: 'How long have you ______ waiting for the bus?', options: ['been', 'being', 'be', 'are'], answer: 'been', explanation: 'Cấu trúc Present Perfect Continuous: have/has + S + been + V-ing.' }
+        ],
+        summary: 'Present Perfect Continuous = have/has + been + V-ing (nhấn mạnh quá trình liên tục).'
+      }),
+      makeLesson({
+        id: 'b-past-perfect',
+        track: 'basic',
+        moduleId: 'basic-m1',
+        moduleTitle: 'MODULE 1: BASIC TENSES',
+        title: 'Past Perfect',
+        viTitle: 'Thì Quá khứ hoàn thành',
+        topic: 'english-tenses',
+        tags: ['tenses', 'past-perfect'],
+        introduction: 'Diễn tả hành động đã xảy ra và hoàn tất trước một hành động hoặc thời điểm khác trong quá khứ.',
+        objectives: ['Dùng had + V3/V-ed cho hành động xảy ra trước', 'Phối hợp với Past Simple qua before, after, by the time'],
+        theory: 'S + had + V3/V-ed. Dấu hiệu: before, after, by the time, already, until + mốc quá khứ.',
+        examples: [
+          { en: 'By the time we arrived, the class had already started.', vi: 'Lúc chúng tôi đến thì lớp học đã bắt đầu rồi.' }
+        ],
+        commonMistakes: ['Dùng Past Simple cho cả hai hành động khi cần phân biệt rõ thứ tự trước – sau.'],
+        practice: [
+          { id: 'bp-pp1', question: 'After he ______ his homework, he played English Dungeon.', options: ['had finished', 'finishes', 'is finishing', 'has finished'], answer: 'had finished', explanation: 'Hành động hoàn thành bài tập xảy ra trước "played" -> dùng Past Perfect (had finished).' }
+        ],
+        miniTest: [
+          { id: 'bm-pp1', question: 'She told me she ______ that movie twice before.', options: ['had seen', 'saw', 'sees', 'has seen'], answer: 'had seen', explanation: 'Xảy ra trước thời điểm kể lại trong quá khứ -> had seen.' }
+        ],
+        summary: 'Past Perfect = had + V3/V-ed (xảy ra trước một mốc/hành động khác trong quá khứ).'
+      }),
+      makeLesson({
+        id: 'b-past-perfect-continuous',
+        track: 'basic',
+        moduleId: 'basic-m1',
+        moduleTitle: 'MODULE 1: BASIC TENSES',
+        title: 'Past Perfect Continuous',
+        viTitle: 'Thì Quá khứ hoàn thành tiếp diễn',
+        topic: 'english-tenses',
+        tags: ['tenses', 'past-perfect-continuous'],
+        introduction: 'Nhấn mạnh quá trình kéo dài liên tục của một hành động trước khi hành động khác xảy ra trong quá khứ.',
+        objectives: ['Nắm công thức had + been + V-ing', 'Diễn tả nguyên nhân của một kết quả trong quá khứ'],
+        theory: 'S + had + been + V-ing. Dấu hiệu: for + khoảng thời gian + before/when + S + V2/ed.',
+        examples: [
+          { en: 'They had been working for three hours before they took a break.', vi: 'Họ đã làm việc liên tục 3 tiếng trước khi nghỉ giải lao.' }
+        ],
+        commonMistakes: ['Nhầm với Past Continuous (was/were V-ing) khi có khoảng thời gian kéo dài trước mốc quá khứ.'],
+        practice: [
+          { id: 'bp-papc1', question: 'He was tired because he ______ running for an hour.', options: ['had been', 'has been', 'was', 'is'], answer: 'had been', explanation: 'Nhấn mạnh hành động kéo dài trước một trạng thái quá khứ ("was tired") -> had been running.' }
+        ],
+        miniTest: [
+          { id: 'bm-papc1', question: 'We had been ______ for twenty minutes when the train arrived.', options: ['waiting', 'waited', 'wait', 'waits'], answer: 'waiting', explanation: 'Sau "had been" là động từ V-ing -> waiting.' }
+        ],
+        summary: 'Past Perfect Continuous = had + been + V-ing.'
+      }),
+      makeLesson({
+        id: 'b-future-continuous',
+        track: 'basic',
+        moduleId: 'basic-m1',
+        moduleTitle: 'MODULE 1: BASIC TENSES',
+        title: 'Future Continuous',
+        viTitle: 'Thì Tương lai tiếp diễn',
+        topic: 'english-tenses',
+        tags: ['tenses', 'future-continuous'],
+        introduction: 'Diễn tả hành động sẽ đang diễn ra tại một thời điểm xác định trong tương lai.',
+        objectives: ['Nắm công thức will + be + V-ing', 'Nhận biết các mốc giờ tương lai: at 8 p.m. tomorrow, this time next week'],
+        theory: 'S + will + be + V-ing. Dấu hiệu: at this time tomorrow, at 9 a.m. next Monday.',
+        examples: [
+          { en: 'At 8 p.m. tomorrow, we will be reviewing vocabulary together.', vi: 'Vào 8 giờ tối mai, chúng ta sẽ đang cùng nhau ôn từ vựng.' }
+        ],
+        commonMistakes: ['Quên "be" sau "will" (sai: will studying -> đúng: will be studying).'],
+        practice: [
+          { id: 'bp-fc1', question: 'This time next week, I ______ on the beach.', options: ['will be relaxing', 'will relax', 'relaxed', 'am relax'], answer: 'will be relaxing', explanation: 'Có mốc "This time next week" -> Future Continuous: will be relaxing.' }
+        ],
+        miniTest: [
+          { id: 'bm-fc1', question: 'Don’t call at 7 p.m.; I ______ dinner with my family.', options: ['will be having', 'have', 'had', 'am have'], answer: 'will be having', explanation: 'Hành động đang diễn ra tại giờ cụ thể trong tương lai -> will be having.' }
+        ],
+        summary: 'Future Continuous = will + be + V-ing.'
+      }),
+      makeLesson({
+        id: 'b-future-perfect',
+        track: 'basic',
+        moduleId: 'basic-m1',
+        moduleTitle: 'MODULE 1: BASIC TENSES',
+        title: 'Future Perfect',
+        viTitle: 'Thì Tương lai hoàn thành',
+        topic: 'english-tenses',
+        tags: ['tenses', 'future-perfect'],
+        introduction: 'Diễn tả hành động sẽ hoàn tất trước một thời điểm hoặc hành động khác trong tương lai.',
+        objectives: ['Nắm công thức will + have + V3/V-ed', 'Dùng đúng với by + mốc thời gian tương lai'],
+        theory: 'S + will + have + V3/V-ed. Dấu hiệu: by tomorrow, by next month, by the end of this year.',
+        examples: [
+          { en: 'By the end of this month, she will have learned 200 new words.', vi: 'Đến cuối tháng này, cô ấy sẽ học xong 200 từ mới.' }
+        ],
+        commonMistakes: ['Dùng "will has" với chủ ngữ số ít (sai -> luôn là "will have").'],
+        practice: [
+          { id: 'bp-fp1', question: 'By next Friday, our team ______ the STEM report.', options: ['will have finished', 'will finish', 'finished', 'finishes'], answer: 'will have finished', explanation: '"By next Friday" là dấu hiệu chuẩn của Future Perfect -> will have finished.' }
+        ],
+        miniTest: [
+          { id: 'bm-fp1', question: 'By 2030, electric cars will ______ much more common.', options: ['have become', 'become', 'became', 'becoming'], answer: 'have become', explanation: 'Cấu trúc Future Perfect: will + have + V3 (become).' }
+        ],
+        summary: 'Future Perfect = will + have + V3/V-ed (hoàn tất trước mốc tương lai).'
+      }),
+      makeLesson({
+        id: 'b-future-perfect-continuous',
+        track: 'basic',
+        moduleId: 'basic-m1',
+        moduleTitle: 'MODULE 1: BASIC TENSES',
+        title: 'Future Perfect Continuous',
+        viTitle: 'Thì Tương lai hoàn thành tiếp diễn',
+        topic: 'english-tenses',
+        tags: ['tenses', 'future-perfect-continuous'],
+        introduction: 'Nhấn mạnh khoảng thời gian một hành động đã diễn ra liên tục tính đến một mốc trong tương lai.',
+        objectives: ['Nắm công thức will + have + been + V-ing', 'Kết hợp by + mốc tương lai với for + khoảng thời gian'],
+        theory: 'S + will + have + been + V-ing. Dấu hiệu: by ... for + khoảng thời gian.',
+        examples: [
+          { en: 'By June, I will have been studying at this high school for three years.', vi: 'Tính đến tháng 6, tôi sẽ theo học ở trường THPT này được tròn 3 năm.' }
+        ],
+        commonMistakes: ['Thiếu "been" trước V-ing.'],
+        practice: [
+          { id: 'bp-fpc1', question: 'By 5 p.m., they will have ______ working for six hours.', options: ['been', 'be', 'being', 'was'], answer: 'been', explanation: 'Cấu trúc Future Perfect Continuous: will + have + been + V-ing.' }
+        ],
+        miniTest: [
+          { id: 'bm-fpc1', question: 'Next month, she will have been ______ English here for five years.', options: ['teaching', 'taught', 'teach', 'teaches'], answer: 'teaching', explanation: 'Sau "will have been" dùng V-ing -> teaching.' }
+        ],
+        summary: 'Future Perfect Continuous = will + have + been + V-ing.'
       })
     ]
   },

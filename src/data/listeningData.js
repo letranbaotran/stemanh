@@ -222,6 +222,246 @@ export const LISTENING_TRACKS = [
         explanation: 'Câu cuối: "This rhythm prevents burnout and keeps your memory sharp."'
       }
     ]
+  },
+  {
+    id: 'track-healthy-habits',
+    title: 'Track 5: Healthy Habits for Teens',
+    level: 'Beginner',
+    topic: 'Health & Lifestyle',
+    duration: '0:36',
+    audioText:
+      'Getting enough sleep and eating a balanced breakfast help teenagers focus better at school. Doctors recommend sleeping at least eight hours every night and drinking plenty of water instead of sugary soft drinks. Even twenty minutes of morning stretching can boost your mood for the whole day.',
+    viSummary:
+      'Ngủ đủ 8 tiếng mỗi đêm, ăn sáng cân bằng, uống đủ nước và vận động nhẹ 20 phút buổi sáng giúp học sinh THPT tập trung và vui vẻ hơn cả ngày.',
+    questions: [
+      {
+        id: 'list-5-q1',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'beginner',
+        exerciseType: 'multiple-choice',
+        question: 'How many hours of sleep do doctors recommend for teenagers every night?',
+        options: ['At least eight hours', 'Only five hours', 'Twelve hours', 'Three hours'],
+        answer: 'At least eight hours',
+        explanation: 'Audio nói: "Doctors recommend sleeping at least eight hours every night".'
+      },
+      {
+        id: 'list-5-q2',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'beginner',
+        exerciseType: 'multiple-choice',
+        question: 'What should students drink instead of sugary soft drinks?',
+        options: ['Plenty of water', 'Black coffee', 'Energy drinks', 'Iced tea with sugar'],
+        answer: 'Plenty of water',
+        explanation: 'Audio khuyên: "drinking plenty of water instead of sugary soft drinks".'
+      }
+    ]
+  },
+  {
+    id: 'track-science-fair',
+    title: 'Track 6: Preparing for the School Science Fair',
+    level: 'Beginner',
+    topic: 'School & STEM',
+    duration: '0:38',
+    audioText:
+      'Our high school science fair is taking place next Friday in the main hall. Each team has five minutes to present their prototype and explain how it solves a real-life problem. Remember to test your slides and bring a backup copy on a USB drive before the judges arrive.',
+    viSummary:
+      'Hội chợ khoa học trường diễn ra vào thứ Sáu tới; mỗi đội có 5 phút thuyết trình sản phẩm mẫu và cần kiểm tra slide, mang bản sao lưu USB trước khi ban giám khảo đến.',
+    questions: [
+      {
+        id: 'list-6-q1',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'beginner',
+        exerciseType: 'multiple-choice',
+        question: 'How long does each team have to present their prototype?',
+        options: ['Five minutes', 'Fifteen minutes', 'Thirty minutes', 'One hour'],
+        answer: 'Five minutes',
+        explanation: 'Audio nêu: "Each team has five minutes to present their prototype".'
+      },
+      {
+        id: 'list-6-q2',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'beginner',
+        exerciseType: 'multiple-choice',
+        question: 'What should students bring as a backup copy?',
+        options: ['A USB drive', 'A printed poster only', 'A new laptop', 'A textbook'],
+        answer: 'A USB drive',
+        explanation: 'Audio nhắc: "bring a backup copy on a USB drive".'
+      }
+    ]
+  },
+  {
+    id: 'track-online-safety',
+    title: 'Track 7: Protecting Your Digital Footprint',
+    level: 'Intermediate',
+    topic: 'Digital Citizenship',
+    duration: '0:40',
+    audioText:
+      'Every comment, photo, and video you share online leaves a lasting digital footprint. Before posting anything on social media, ask yourself whether you would feel comfortable if your teachers or future employers saw it. Using strong passwords and enabling two-factor authentication also keeps your personal accounts safe.',
+    viSummary:
+      'Mọi nội dung chia sẻ trên mạng đều để lại dấu chân số; hãy cân nhắc trước khi đăng bài và bật xác thực hai lớp cùng mật khẩu mạnh để bảo vệ tài khoản.',
+    questions: [
+      {
+        id: 'list-7-q1',
+        topic: 'listening',
+        knowledgeTag: 'listening-main-idea',
+        level: 'intermediate',
+        exerciseType: 'multiple-choice',
+        question: 'What leaves a lasting digital footprint?',
+        options: [
+          'Every comment, photo, and video shared online',
+          'Only sending emails at school',
+          'Reading printed newspapers',
+          'Using a calculator offline'
+        ],
+        answer: 'Every comment, photo, and video shared online',
+        explanation: 'Câu đầu tiên nêu rõ: "Every comment, photo, and video you share online leaves a lasting digital footprint."'
+      },
+      {
+        id: 'list-7-q2',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'intermediate',
+        exerciseType: 'multiple-choice',
+        question: 'Which security feature is recommended besides strong passwords?',
+        options: [
+          'Two-factor authentication',
+          'Sharing passwords with friends',
+          'Using the same password everywhere',
+          'Turning off Wi-Fi forever'
+        ],
+        answer: 'Two-factor authentication',
+        explanation: 'Audio nói: "Using strong passwords and enabling two-factor authentication".'
+      }
+    ]
+  },
+  {
+    id: 'track-volunteer-club',
+    title: 'Track 8: Weekend Community Volunteering',
+    level: 'Intermediate',
+    topic: 'Community & Society',
+    duration: '0:39',
+    audioText:
+      'Last weekend, thirty students from the English Volunteer Club organized a book donation drive for a rural primary school. In addition to collecting over four hundred storybooks, they painted colorful murals in the school library. Participating in community projects teaches teamwork, empathy, and real-world communication.',
+    viSummary:
+      'Cuối tuần trước, 30 học sinh CLB Tình nguyện Tiếng Anh đã quyên góp hơn 400 cuốn truyện và vẽ tranh tường cho thư viện trường tiểu học vùng cao, rèn kỹ năng làm việc nhóm và sự đồng cảm.',
+    questions: [
+      {
+        id: 'list-8-q1',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'intermediate',
+        exerciseType: 'multiple-choice',
+        question: 'How many storybooks did the students collect?',
+        options: ['Over four hundred', 'Around fifty', 'Exactly one hundred', 'Less than twenty'],
+        answer: 'Over four hundred',
+        explanation: 'Audio nói: "collecting over four hundred storybooks".'
+      },
+      {
+        id: 'list-8-q2',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'intermediate',
+        exerciseType: 'multiple-choice',
+        question: 'What did the club paint in the school library?',
+        options: ['Colorful murals', 'Blackboards', 'Wooden chairs', 'Science charts'],
+        answer: 'Colorful murals',
+        explanation: 'Audio nói: "they painted colorful murals in the school library".'
+      }
+    ]
+  },
+  {
+    id: 'track-space-tech',
+    title: 'Track 9: Everyday Inventions from Space Research',
+    level: 'Advanced',
+    topic: 'Space & Innovation',
+    duration: '0:44',
+    audioText:
+      'Did you know that many devices in our daily lives were originally developed for space missions? Scratch-resistant eyeglass lenses, compact smartphone cameras, and memory foam mattresses all trace their roots back to aerospace engineering. Investing in space exploration therefore brings unexpected benefits right here on Earth.',
+    viSummary:
+      'Nhiều phát minh quen thuộc như tròng kính chống trầy, camera điện thoại nhỏ gọn và nệm mút hoạt tính đều bắt nguồn từ nghiên cứu vũ trụ.',
+    questions: [
+      {
+        id: 'list-9-q1',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'advanced',
+        exerciseType: 'multiple-choice',
+        question: 'Which of the following is mentioned as originating from aerospace engineering?',
+        options: [
+          'Scratch-resistant eyeglass lenses',
+          'Traditional wooden desks',
+          'Paper notebooks',
+          'Mechanical bicycles'
+        ],
+        answer: 'Scratch-resistant eyeglass lenses',
+        explanation: 'Audio liệt kê: "Scratch-resistant eyeglass lenses, compact smartphone cameras, and memory foam mattresses".'
+      },
+      {
+        id: 'list-9-q2',
+        topic: 'listening',
+        knowledgeTag: 'listening-main-idea',
+        level: 'advanced',
+        exerciseType: 'multiple-choice',
+        question: 'What is the main conclusion of the speaker?',
+        options: [
+          'Space exploration brings unexpected benefits on Earth',
+          'Astronauts should stop using cameras',
+          'Space research is too expensive to continue',
+          'Eyeglasses are only worn in space'
+        ],
+        answer: 'Space exploration brings unexpected benefits on Earth',
+        explanation: 'Câu kết: "Investing in space exploration therefore brings unexpected benefits right here on Earth."'
+      }
+    ]
+  },
+  {
+    id: 'track-green-careers',
+    title: 'Track 10: Future Green Careers',
+    level: 'Advanced',
+    topic: 'Career & Sustainability',
+    duration: '0:43',
+    audioText:
+      'As countries transition toward net-zero emissions, green careers are growing faster than ever. From renewable energy engineers to sustainable fashion designers, young graduates will need both technical knowledge and strong English skills to collaborate internationally. Starting with curiosity and small eco-friendly projects in high school is a great first step.',
+    viSummary:
+      'Khi thế giới chuyển sang phát thải ròng bằng 0, các ngành nghề xanh phát triển mạnh mẽ, đòi hỏi vừa kiến thức chuyên môn vừa tiếng Anh tốt để hợp tác quốc tế.',
+    questions: [
+      {
+        id: 'list-10-q1',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'advanced',
+        exerciseType: 'multiple-choice',
+        question: 'Why will young graduates need strong English skills in green careers?',
+        options: [
+          'To collaborate internationally',
+          'To avoid learning science',
+          'To work only at night',
+          'To replace renewable energy'
+        ],
+        answer: 'To collaborate internationally',
+        explanation: 'Audio nói: "strong English skills to collaborate internationally".'
+      },
+      {
+        id: 'list-10-q2',
+        topic: 'listening',
+        knowledgeTag: 'listening-detail',
+        level: 'advanced',
+        exerciseType: 'multiple-choice',
+        question: 'What does the speaker suggest high school students do as a first step?',
+        options: [
+          'Start with curiosity and small eco-friendly projects',
+          'Wait until after university to care about the planet',
+          'Quit all science classes',
+          'Move to another country immediately'
+        ],
+        answer: 'Start with curiosity and small eco-friendly projects',
+        explanation: 'Câu cuối: "Starting with curiosity and small eco-friendly projects in high school is a great first step."'
+      }
+    ]
   }
 ];
 

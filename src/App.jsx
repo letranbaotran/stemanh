@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Home, GraduationCap, Target, Gamepad2, Layers, Menu, X
+  Home, BookOpen, GraduationCap, Gamepad2, Menu, X
 } from 'lucide-react';
 import { api } from './services/api';
 
@@ -14,14 +14,14 @@ import AiAssistantPage from './pages/AiAssistantPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import SmartReviewPage from './pages/SmartReviewPage';
 import HowToUsePage from './pages/HowToUsePage';
-import GamesHubPage from './pages/GamesHubPage';
+import EnglishDungeonPage from './pages/EnglishDungeonPage';
+import SpecializedPracticeBox from './components/SpecializedPracticeBox';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'study-hub', label: 'Học tập', icon: GraduationCap },
-  { id: 'games', label: 'Game', icon: Gamepad2 },
-  { id: 'skills-hub', label: '3 kỹ năng', icon: Layers },
-  { id: 'smart-review', label: 'Lỗ hổng & Ôn tập', icon: Target }
+  { id: 'dictionary', label: 'Dictionary', icon: BookOpen },
+  { id: 'study', label: 'Study', icon: GraduationCap },
+  { id: 'games', label: 'Games', icon: Gamepad2 }
 ];
 
 const STUDY_SUBPAGES = new Set(['study', 'vocabulary', 'grammar', 'exercises', 'quick-test']);
@@ -83,16 +83,15 @@ export default function App() {
   };
 
   const isNavItemActive = (itemId) => {
-    if (itemId === 'home') return page === 'home' && homeView === 'root';
-    if (itemId === 'study-hub') return (page === 'home' && homeView === 'study-menu') || STUDY_SUBPAGES.has(page);
-    if (itemId === 'skills-hub') return page === 'home' && homeView === 'skills-menu';
-    if (itemId === 'smart-review') return page === 'smart-review' || page === 'analytics';
+    if (itemId === 'home') return page === 'home';
+    if (itemId === 'dictionary') return page === 'dictionary' || page === 'vocabulary';
+    if (itemId === 'study') return page === 'study' || STUDY_SUBPAGES.has(page);
     return page === itemId;
   };
 
   const handleLookupFromHome = (word) => {
     setLookupWordIntent(word);
-    handleNavigate('vocabulary');
+    handleNavigate('dictionary');
   };
 
   const handleAskAi = (payload) => {
@@ -104,10 +103,20 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand" onClick={() => handleNavigate('home')}>
-            <div className="brand-badge" aria-hidden="true">🐱</div>
+            <div
+              className="brand-badge"
+              aria-hidden="true"
+              style={{
+                background: 'linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #a78bfa 100%)',
+                borderRadius: '14px',
+                fontSize: '1.25rem'
+              }}
+            >
+              🐱
+            </div>
             <div>
-              <span className="brand-title">STEM ENGLISH</span>
-              <span className="brand-sub">✨ Kitty Study Buddy</span>
+              <span className="brand-title" style={{ color: '#1e3a8a' }}>STEM ENGLISH</span>
+              <span className="brand-sub" style={{ color: '#7c3aed' }}>✨ Study Buddy THPT</span>
             </div>
           </div>
 
@@ -158,10 +167,12 @@ export default function App() {
             appState={appState}
             onRefreshState={refreshState}
             onAskAi={handleAskAi}
+            onNavigate={handleNavigate}
+            onLookupWord={handleLookupFromHome}
             initialTrack={studyTrackIntent}
           />
         )}
-        {page === 'vocabulary' && (
+        {(page === 'dictionary' || page === 'vocabulary') && (
           <VocabularyPage
             initialWord={lookupWordIntent}
             appState={appState}
@@ -206,19 +217,25 @@ export default function App() {
           />
         )}
         {page === 'games' && (
-          <GamesHubPage
-            analytics={analytics}
+          <EnglishDungeonPage
             onRefreshState={refreshState}
-            onNavigate={handleNavigate}
-            onAskAi={handleAskAi}
-            initialMode={gamesModeIntent}
           />
+        )}
+        {page === 'specialized' && (
+          <div style={{ maxWidth: 960, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => handleNavigate('home')}>
+                ← Quay lại Trang chủ
+              </button>
+            </div>
+            <SpecializedPracticeBox onRefreshState={refreshState} onAskAi={handleAskAi} />
+          </div>
         )}
         {page === 'how-to-use' && <HowToUsePage />}
       </main>
 
-      <footer style={{ borderTop: '1.5px solid #e0f2fe', background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(10px)', padding: '1rem 1.25rem', textAlign: 'center', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-        <span style={{ fontWeight: 700, color: '#2563eb' }}>🐱 STEM ENGLISH</span> • Smart English Learning &amp; Intelligent Educational Platform • Dự án STEM / KHKT THPT
+      <footer style={{ borderTop: '1.5px solid #dbeafe', background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(10px)', padding: '1rem 1.25rem', textAlign: 'center', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+        <span style={{ fontWeight: 800, color: '#1e3a8a' }}>STEM ENGLISH</span> • Home • Dictionary • Study (Basic &amp; Advanced) • English Dungeon
       </footer>
     </div>
   );
