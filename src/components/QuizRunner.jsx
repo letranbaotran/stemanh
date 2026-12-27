@@ -1,5 +1,14 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { CheckCircle2, XCircle, RotateCcw, Sparkles, Clock } from 'lucide-react';
+
+function shuffleOptions(opts) {
+  const arr = [...(opts || [])];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 export default function QuizRunner({
   questions,
@@ -16,7 +25,27 @@ export default function QuizRunner({
   const startTimeRef = useRef(Date.now());
   const questionStartRef = useRef(Date.now());
 
-  if (!questions || questions.length === 0) {
+  // Shuffle options A/B/C/D for every question so answers are never all in slot A
+  const shuffledQuestions = useMemo(
+    () =>
+      (questions || []).map((q) => {
+        if (!Array.isArray(q.options) || q.options.length <= 1) return q;
+        const expected =
+          q.answer !== undefined
+            ? q.answer
+            : typeof q.correctIndex === 'number'
+            ? q.options[q.correctIndex]
+            : undefined;
+        return {
+          ...q,
+          answer: expected,
+          options: shuffleOptions(q.options)
+        };
+      }),
+    [questions]
+  );
+
+  if (!shuffledQuestions || shuffledQuestions.length === 0) {
     return <div className="alert alert-info">Chưa có câu hỏi phù hợp cho bộ lọc này.</div>;
   }
 
@@ -63,8 +92,8 @@ export default function QuizRunner({
 
   const handleSubmitAll = async () => {
     const totalDurationSec = Math.max(1, Math.round((Date.now() - startTimeRef.current) / 1000));
-    const perQuestionSec = Math.max(1, Math.round(totalDurationSec / questions.length));
-    const payloadAnswers = questions.map((q) => {
+    const perQuestionSec = Math.max(1, Math.round(totalDurationSec / shuffledQuestions.length));
+    const payloadAnswers = shuffledQuestions.map((q) => {
       const userAnswer = answers[q.id] || null;
       const expected = getExpectedAnswer(q);
       return {
@@ -82,7 +111,7 @@ export default function QuizRunner({
 
     setSubmitted(true);
     const allChecked = {};
-    questions.forEach((q) => { allChecked[q.id] = true; });
+    shuffledQuestions.forEach((q) => { allChecked[q.id] = true; });
     setCheckedMap(allChecked);
 
     if (onCompleteTest) {
@@ -105,9 +134,9 @@ export default function QuizRunner({
     questionStartRef.current = Date.now();
   };
 
-  const correctCount = questions.filter((q) => answers[q.id] === getExpectedAnswer(q)).length;
+  const correctCount = shuffledQuestions.filter((q) => answers[q.id] === getExpectedAnswer(q)).length;
   const answeredCount = Object.keys(answers).length;
-  const scorePercent = Math.round((correctCount / questions.length) * 100);
+  const scorePercent = Math.round((correctCount / shuffledQuestions.length) * 100);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -115,13 +144,13 @@ export default function QuizRunner({
         <div>
           <h3 style={{ margin: 0 }}>{title}</h3>
           <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            Đã chọn {answeredCount}/{questions.length} câu
+            Đã chọn {answeredCount}/{shuffledQuestions.length} câu
           </span>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           {submitted && (
             <span className={`badge ${scorePercent >= 70 ? 'badge-green' : 'badge-amber'}`}>
-              Kết quả: {correctCount}/{questions.length} ({scorePercent}%)
+              Kết quả: {correctCount}/{shuffledQuestions.length} ({scorePercent}%)
             </span>
           )}
           <button className="btn btn-outline btn-sm" onClick={handleReset} type="button">
@@ -130,7 +159,7 @@ export default function QuizRunner({
         </div>
       </div>
 
-      {questions.map((q, idx) => {
+      {shuffledQuestions.map((q, idx) => {
         const selected = answers[q.id];
         const expected = getExpectedAnswer(q);
         const isChecked = submitted || Boolean(checkedMap[q.id]);
@@ -222,7 +251,7 @@ export default function QuizRunner({
             disabled={answeredCount === 0}
             onClick={handleSubmitAll}
           >
-            Nộp bài &amp; Chấm điểm ({answeredCount}/{questions.length})
+            Nộp bài &amp; Chấm điểm ({answeredCount}/{shuffledQuestions.length})
           </button>
         </div>
       )}

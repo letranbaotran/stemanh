@@ -447,25 +447,36 @@ export default function MonsterBattleArena({ onGainXp }) {
     }
   };
 
-  const handleVoiceAttack = () => {
+  const handleVoiceAttack = async () => {
     if (defeatedReward || gameOver) return;
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      setBattleLog('Trình duyệt chưa hỗ trợ Micro. Hãy dùng ô điền từ nhé!');
-      return;
-    }
-
     if (listening && recognitionRef.current) {
       recognitionRef.current.stop();
       setListening(false);
       return;
     }
 
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+      } catch {
+        setBattleLog('Trình duyệt chưa cấp quyền Micro. Hãy cho phép Micro hoặc điền từ để đánh!');
+        return;
+      }
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setBattleLog('Trình duyệt chưa hỗ trợ Micro (hãy mở bằng Chrome/Safari). Bạn có thể điền từ để tấn công!');
+      return;
+    }
+
     const rec = new SpeechRec();
     rec.lang = 'en-US';
-    rec.interimResults = false;
+    rec.interimResults = true;
     rec.maxAlternatives = 3;
     recognitionRef.current = rec;
+    let latestTranscript = '';
 
     rec.onstart = () => {
       setListening(true);
@@ -474,7 +485,9 @@ export default function MonsterBattleArena({ onGainXp }) {
     };
 
     rec.onresult = (event) => {
-      const altList = Array.from(event.results?.[0] || []);
+      const res0 = event.results?.[0];
+      if (!res0) return;
+      const altList = Array.from(res0);
       let bestTranscript = altList[0]?.transcript || '';
       let bestScore = computePronunciationScore(bestTranscript, challenge.targetWord);
 
@@ -484,6 +497,12 @@ export default function MonsterBattleArena({ onGainXp }) {
           bestScore = sc;
           bestTranscript = alt.transcript;
         }
+      }
+
+      latestTranscript = bestTranscript;
+      if (!res0.isFinal) {
+        setBattleLog(`🎤 Đang nghe: "${bestTranscript}"...`);
+        return;
       }
 
       setSpeechResult({ transcript: bestTranscript, score: bestScore });
@@ -499,14 +518,23 @@ export default function MonsterBattleArena({ onGainXp }) {
 
     rec.onerror = (err) => {
       setListening(false);
-      if (err?.error === 'not-allowed') {
-        setBattleLog('Trình duyệt đang chặn Micro. Hãy cấp quyền Micro hoặc điền từ để đánh!');
+      const code = err?.error || 'unknown';
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        setBattleLog('Micro bị chặn quyền — hãy cho phép Micro trong trình duyệt hoặc điền từ!');
+      } else if (code === 'no-speech') {
+        setBattleLog('Không nghe thấy tiếng — hãy nói to hơn hoặc điền từ để tấn công!');
       } else {
-        setBattleLog('Không thu được giọng nói — hãy thử nói lại hoặc điền từ để tấn công!');
+        setBattleLog(`Lỗi thu giọng nói (${code}) — nếu mở trong Zalo/FB hãy dùng Chrome/Safari!`);
       }
     };
 
-    rec.onend = () => setListening(false);
+    rec.onend = () => {
+      setListening(false);
+      if (latestTranscript && !speechResult) {
+        const sc = computePronunciationScore(latestTranscript, challenge.targetWord);
+        setSpeechResult({ transcript: latestTranscript, score: sc });
+      }
+    };
     try {
       rec.start();
     } catch {

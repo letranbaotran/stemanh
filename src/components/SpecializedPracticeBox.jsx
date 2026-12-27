@@ -124,8 +124,10 @@ export default function SpecializedPracticeBox({ onRefreshState, onAskAi }) {
   const [activeSpeechId, setActiveSpeechId] = useState(null);
   const [speechScores, setSpeechScores] = useState({});
   const [speechStatus, setSpeechStatus] = useState('');
+  const [recordedAudioUrl, setRecordedAudioUrl] = useState({});
   const [isSpeakingPassage, setIsSpeakingPassage] = useState(false);
   const recRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
 
   const stopSpeaking = () => {
     if ('speechSynthesis' in window) {
@@ -149,37 +151,134 @@ export default function SpecializedPracticeBox({ onRefreshState, onAskAi }) {
     }
   };
 
-  const handleRecord = (item) => {
+  const handleRecord = async (item) => {
+    if (activeSpeechId === item.id) {
+      if (recRef.current) {
+        try { recRef.current.stop(); } catch { /* ignore */ }
+      }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        try { mediaRecorderRef.current.stop(); } catch { /* ignore */ }
+      }
+      setActiveSpeechId(null);
+      return;
+    }
+
+    // 1. Prime microphone permission cleanly (crucial on mobile browsers)
+    let stream = null;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (permErr) {
+        setSpeechStatus('Trình duyệt chưa có quyền Micro. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ → Cho phép Micro rồi thử lại.');
+        return;
+      }
+    }
+
+    // Record audio locally so learner can play back their own voice
+    if (stream && typeof MediaRecorder !== 'undefined') {
+      try {
+        const chunks = [];
+        const mr = new MediaRecorder(stream);
+        mediaRecorderRef.current = mr;
+        mr.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        mr.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          if (chunks.length > 0) {
+            const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+            const url = URL.createObjectURL(blob);
+            setRecordedAudioUrl((prev) => ({ ...prev, [item.id]: url }));
+          }
+        };
+        mr.start();
+      } catch {
+        stream.getTracks().forEach((t) => t.stop());
+      }
+    } else if (stream) {
+      stream.getTracks().forEach((t) => t.stop());
+    }
+
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      setSpeechStatus('Trình duyệt chưa hỗ trợ nhận diện giọng nói.');
+      setActiveSpeechId(item.id);
+      setSpeechStatus('Trình duyệt này đang ghi âm giọng nói của bạn (không hỗ trợ chấm điểm tự động — hãy bấm Dừng sau khi đọc xong để nghe lại!).');
+      setTimeout(() => {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+          try { mediaRecorderRef.current.stop(); } catch { /* ignore */ }
+          setActiveSpeechId(null);
+        }
+      }, 6000);
       return;
     }
-    if (activeSpeechId === item.id && recRef.current) {
-      recRef.current.stop();
-      setActiveSpeechId(null);
-      return;
-    }
+
     const rec = new SpeechRec();
     rec.lang = 'en-US';
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 3;
     recRef.current = rec;
+    let latestTranscript = '';
+
     rec.onstart = () => {
       setActiveSpeechId(item.id);
-      setSpeechStatus(`🎤 Đang nghe "${item.text}"...`);
+      setSpeechStatus(`🎤 Đang nghe "${item.text}"... Hãy nói rõ vào Micro!`);
     };
+
     rec.onresult = (ev) => {
-      const transcript = ev.results?.[0]?.[0]?.transcript || '';
-      const score = scorePronunciation(transcript, item.text);
-      setSpeechScores((prev) => ({ ...prev, [item.id]: { score, transcript } }));
-      setSpeechStatus(`Kết quả: "${transcript}" — đạt ${score}%`);
+      const res0 = ev.results?.[0];
+      if (!res0) return;
+      const alts = Array.from(res0);
+      let bestText = alts[0]?.transcript || '';
+      let bestScore = scorePronunciation(bestText, item.text);
+      for (const a of alts) {
+        const sc = scorePronunciation(a.transcript, item.text);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestText = a.transcript;
+        }
+      }
+      latestTranscript = bestText;
+      if (res0.isFinal) {
+        setSpeechScores((prev) => ({ ...prev, [item.id]: { score: bestScore, transcript: bestText } }));
+        setSpeechStatus(`Kết quả: "${bestText}" — đạt ${bestScore}%`);
+      } else {
+        setSpeechStatus(`🎤 Đang nghe: "${bestText}"...`);
+      }
     };
-    rec.onerror = () => {
+
+    rec.onerror = (err) => {
       setActiveSpeechId(null);
-      setSpeechStatus('Không thu được giọng nói. Vui lòng kiểm tra quyền Micro.');
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        try { mediaRecorderRef.current.stop(); } catch { /* ignore */ }
+      }
+      const code = err?.error || 'unknown';
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        setSpeechStatus('Micro bị chặn quyền. Vào Cài đặt trình duyệt → Quyền Micro → Cho phép trang web này.');
+      } else if (code === 'no-speech') {
+        setSpeechStatus('Không nghe thấy tiếng. Hãy đưa điện thoại gần miệng và đọc to hơn nhé!');
+      } else if (code === 'network') {
+        setSpeechStatus('Lỗi mạng khi nhận diện giọng nói. Hãy thử lại trên Chrome/Safari có kết nối mạng ổn định.');
+      } else {
+        setSpeechStatus(`Không thu được giọng nói (${code}). Nếu bạn mở từ Zalo/Facebook, hãy mở link bằng Chrome hoặc Safari!`);
+      }
     };
-    rec.onend = () => setActiveSpeechId(null);
-    rec.start();
+
+    rec.onend = () => {
+      setActiveSpeechId(null);
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        try { mediaRecorderRef.current.stop(); } catch { /* ignore */ }
+      }
+      if (latestTranscript && !speechScores[item.id]) {
+        const sc = scorePronunciation(latestTranscript, item.text);
+        setSpeechScores((prev) => ({ ...prev, [item.id]: { score: sc, transcript: latestTranscript } }));
+        setSpeechStatus(`Kết quả: "${latestTranscript}" — đạt ${sc}%`);
+      }
+    };
+
+    try {
+      rec.start();
+    } catch {
+      setActiveSpeechId(null);
+      setSpeechStatus('Không khởi động được nhận diện giọng nói. Hãy tải lại trang và thử bằng Chrome/Safari.');
+    }
   };
 
   return (
@@ -339,13 +438,30 @@ export default function SpecializedPracticeBox({ onRefreshState, onAskAi }) {
                       </button>
                     </div>
                   </div>
-                  {res && (
-                    <div style={{ marginTop: '0.55rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span className={`badge ${res.score >= 75 ? 'badge-green' : 'badge-red'}`}>
-                        {res.score >= 75 && <CheckCircle2 size={12} style={{ marginRight: 3 }} />}
-                        Điểm: {res.score}%
-                      </span>
-                      <span style={{ fontSize: '0.82rem', color: '#475569' }}>Nghe được: &ldquo;{res.transcript}&rdquo;</span>
+                  {(res || recordedAudioUrl[item.id]) && (
+                    <div style={{ marginTop: '0.55rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      {res && (
+                        <>
+                          <span className={`badge ${res.score >= 75 ? 'badge-green' : 'badge-red'}`}>
+                            {res.score >= 75 && <CheckCircle2 size={12} style={{ marginRight: 3 }} />}
+                            Điểm: {res.score}%
+                          </span>
+                          <span style={{ fontSize: '0.82rem', color: '#475569' }}>Nghe được: &ldquo;{res.transcript}&rdquo;</span>
+                        </>
+                      )}
+                      {recordedAudioUrl[item.id] && (
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          style={{ padding: '0.25rem 0.6rem', fontSize: '0.78rem' }}
+                          onClick={() => {
+                            const audio = new Audio(recordedAudioUrl[item.id]);
+                            audio.play().catch(() => {});
+                          }}
+                        >
+                          <Volume2 size={13} /> Nghe lại giọng mình
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
