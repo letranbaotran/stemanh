@@ -90,6 +90,7 @@ export const BASIC_LEVEL_PRACTICE = {
       prompt: 'My brother ______ football with his friends every Sunday.',
       options: ['play', 'plays', 'is playing', 'played'],
       correctIndex: 1,
+      answer: 'plays',
       explanation: 'Thói quen lặp lại ("every Sunday") dùng Hiện tại đơn; chủ ngữ "My brother" số ít -> "plays".'
     },
     {
@@ -97,6 +98,7 @@ export const BASIC_LEVEL_PRACTICE = {
       prompt: 'There ______ two laptops and a projector in the STEM lab.',
       options: ['is', 'are', 'was', 'be'],
       correctIndex: 1,
+      answer: 'are',
       explanation: 'Danh từ gần nhất là "two laptops" (số nhiều) nên dùng "There are".'
     },
     {
@@ -104,6 +106,7 @@ export const BASIC_LEVEL_PRACTICE = {
       prompt: 'Our English class starts ______ 7:30 a.m.',
       options: ['in', 'on', 'at', 'for'],
       correctIndex: 2,
+      answer: 'at',
       explanation: 'Dùng giới từ "at" trước giờ giấc cụ thể (at 7:30 a.m.).'
     }
   ],
@@ -113,6 +116,7 @@ export const BASIC_LEVEL_PRACTICE = {
       prompt: 'While I ______ my homework, the power suddenly went out.',
       options: ['did', 'was doing', 'am doing', 'have done'],
       correctIndex: 1,
+      answer: 'was doing',
       explanation: 'Hành động đang diễn ra trong quá khứ (was doing) thì hành động khác xen vào (went out).'
     },
     {
@@ -120,6 +124,7 @@ export const BASIC_LEVEL_PRACTICE = {
       prompt: 'The new science museum ______ by thousands of students last month.',
       options: ['visited', 'was visited', 'is visited', 'visiting'],
       correctIndex: 1,
+      answer: 'was visited',
       explanation: 'Câu bị động ở thì Quá khứ đơn ("last month"): was/were + V3/ed -> "was visited".'
     },
     {
@@ -127,6 +132,7 @@ export const BASIC_LEVEL_PRACTICE = {
       prompt: 'She speaks English much ______ than she did last year.',
       options: ['fluent', 'more fluent', 'more fluently', 'fluently'],
       correctIndex: 2,
+      answer: 'more fluently',
       explanation: 'Bổ nghĩa cho động từ "speaks" cần trạng từ "fluently"; so sánh hơn trạng từ dài -> "more fluently".'
     }
   ],
@@ -136,6 +142,7 @@ export const BASIC_LEVEL_PRACTICE = {
       prompt: 'The student ______ won the national coding prize is in grade 11.',
       options: ['which', 'who', 'whom', 'whose'],
       correctIndex: 1,
+      answer: 'who',
       explanation: '"Who" làm chủ ngữ thay thế cho danh từ chỉ người "The student".'
     },
     {
@@ -143,6 +150,7 @@ export const BASIC_LEVEL_PRACTICE = {
       prompt: 'He asked me where ______ the next morning.',
       options: ['I will go', 'will I go', 'I would go', 'would I go'],
       correctIndex: 2,
+      answer: 'I would go',
       explanation: 'Câu tường thuật dạng Wh-question: giữ trật tự S + V và lùi thì "will" -> "would".'
     },
     {
@@ -150,6 +158,7 @@ export const BASIC_LEVEL_PRACTICE = {
       prompt: 'You ______ wear a helmet when riding an electric bike; it is the law.',
       options: ['must', 'might', 'could', 'would'],
       correctIndex: 0,
+      answer: 'must',
       explanation: '"Must" diễn tả nghĩa vụ bắt buộc theo quy định/luật lệ.'
     }
   ]
@@ -279,6 +288,7 @@ export const ADVANCED_READING_PASSAGE = {
         'They only use printed textbooks now.'
       ],
       correctIndex: 1,
+      answer: 'They shifted from passive slides to interactive learning ecosystems.',
       explanation: 'Đoạn 1 nêu rõ: "digital classrooms have shifted from passive slide presentations to interactive learning ecosystems."'
     },
     {
@@ -286,6 +296,7 @@ export const ADVANCED_READING_PASSAGE = {
       prompt: 'What does "sustaining" in paragraph 2 most closely mean?',
       options: ['reducing', 'ignoring', 'maintaining', 'canceling'],
       correctIndex: 2,
+      answer: 'maintaining',
       explanation: '"Sustaining motivation" nghĩa là duy trì động lực (maintaining).'
     },
     {
@@ -298,6 +309,7 @@ export const ADVANCED_READING_PASSAGE = {
         'Because students do not need to read passages.'
       ],
       correctIndex: 1,
+      answer: 'Because learners see clear progress after each mission.',
       explanation: 'Đoạn 2: "When learners see clear progress after each completed mission, their anxiety about making mistakes drops significantly..."'
     }
   ]
@@ -306,16 +318,18 @@ export const ADVANCED_READING_PASSAGE = {
 export const ADVANCED_CHALLENGE_QUIZ = [
   {
     id: 'adv-ch-1',
-    prompt: 'Hardly ______ the classroom when the bell rang.',
-    options: ['I had entered', 'had I entered', 'I entered', 'did I entered'],
+    prompt: 'Not only ______ the science competition, but she also inspired younger students.',
+    options: ['she won', 'did she win', 'won she', 'has she win'],
     correctIndex: 1,
-    explanation: 'Đảo ngữ với "Hardly ... when": Hardly + had + S + V3/ed + when + S + V2/ed.'
+    answer: 'did she win',
+    explanation: 'Đảo ngữ với "Not only" ở đầu câu: Not only + trợ động từ (did) + S + V-inf.'
   },
   {
     id: 'adv-ch-2',
     prompt: 'Had she studied harder, she ______ the scholarship.',
     options: ['will win', 'would win', 'would have won', 'won'],
     correctIndex: 2,
+    answer: 'would have won',
     explanation: 'Đảo ngữ câu điều kiện loại 3: Had + S + V3/ed, S + would have + V3/ed.'
   },
   {
@@ -323,14 +337,16 @@ export const ADVANCED_CHALLENGE_QUIZ = [
     prompt: 'The scientist ______ research changed renewable energy won the award.',
     options: ['who', 'whom', 'whose', 'which'],
     correctIndex: 2,
+    answer: 'whose',
     explanation: '"Whose" chỉ sở hữu đứng trước danh từ "research".'
   },
   {
     id: 'adv-ch-4',
-    prompt: 'Our team needs to ______ a creative solution before Friday.',
-    options: ['come up with', 'put off', 'turn down', 'look down on'],
+    prompt: 'The committee decided to ______ the outdated regulations next semester.',
+    options: ['do away with', 'look up to', 'keep up with', 'run out of'],
     correctIndex: 0,
-    explanation: '"Come up with" nghĩa là nghĩ ra, đề xuất (ý tưởng/giải pháp).'
+    answer: 'do away with',
+    explanation: '"Do away with" nghĩa là bãi bỏ, loại bỏ (quy định lỗi thời).'
   }
 ];
 

@@ -26,10 +26,19 @@ export default function QuizRunner({
     setAnswers((prev) => ({ ...prev, [qId]: option }));
   };
 
+  const getExpectedAnswer = (q) => {
+    if (q.answer !== undefined) return q.answer;
+    if (Array.isArray(q.options) && typeof q.correctIndex === 'number') {
+      return q.options[q.correctIndex];
+    }
+    return undefined;
+  };
+
   const handleCheckSingle = async (q) => {
     const selected = answers[q.id];
     if (!selected) return;
-    const isCorrect = selected === q.answer;
+    const expected = getExpectedAnswer(q);
+    const isCorrect = selected === expected;
     const timeSpentSec = Math.max(1, Math.round((Date.now() - questionStartRef.current) / 1000));
     questionStartRef.current = Date.now();
 
@@ -45,7 +54,7 @@ export default function QuizRunner({
           exerciseType: q.exerciseType || 'multiple-choice',
           isCorrect,
           userAnswer: selected,
-          correctAnswer: q.answer,
+          correctAnswer: expected,
           timeSpentSec
         }
       ]);
@@ -57,15 +66,16 @@ export default function QuizRunner({
     const perQuestionSec = Math.max(1, Math.round(totalDurationSec / questions.length));
     const payloadAnswers = questions.map((q) => {
       const userAnswer = answers[q.id] || null;
+      const expected = getExpectedAnswer(q);
       return {
         questionId: q.id,
         topic: q.topic || 'general',
         knowledgeTag: q.knowledgeTag || q.topic || 'general',
         level: q.level || 'intermediate',
         exerciseType: q.exerciseType || 'multiple-choice',
-        isCorrect: userAnswer === q.answer,
+        isCorrect: userAnswer === expected,
         userAnswer,
-        correctAnswer: q.answer,
+        correctAnswer: expected,
         timeSpentSec: perQuestionSec
       };
     });
@@ -95,7 +105,7 @@ export default function QuizRunner({
     questionStartRef.current = Date.now();
   };
 
-  const correctCount = questions.filter((q) => answers[q.id] === q.answer).length;
+  const correctCount = questions.filter((q) => answers[q.id] === getExpectedAnswer(q)).length;
   const answeredCount = Object.keys(answers).length;
   const scorePercent = Math.round((correctCount / questions.length) * 100);
 
@@ -122,8 +132,9 @@ export default function QuizRunner({
 
       {questions.map((q, idx) => {
         const selected = answers[q.id];
+        const expected = getExpectedAnswer(q);
         const isChecked = submitted || Boolean(checkedMap[q.id]);
-        const isCorrect = selected === q.answer;
+        const isCorrect = selected === expected;
         const textPrompt = q.prompt || q.question;
 
         return (
@@ -151,8 +162,8 @@ export default function QuizRunner({
               {(q.options || []).map((opt) => {
                 let cls = 'option-btn';
                 if (isChecked) {
-                  if (opt === q.answer) cls += ' correct';
-                  else if (opt === selected && opt !== q.answer) cls += ' wrong';
+                  if (opt === expected) cls += ' correct';
+                  else if (opt === selected && opt !== expected) cls += ' wrong';
                 } else if (opt === selected) {
                   cls += ' selected';
                 }
@@ -165,8 +176,8 @@ export default function QuizRunner({
                     onClick={() => handleSelect(q.id, opt)}
                   >
                     <span>{opt}</span>
-                    {isChecked && opt === q.answer && <CheckCircle2 size={17} />}
-                    {isChecked && opt === selected && opt !== q.answer && <XCircle size={17} />}
+                    {isChecked && opt === expected && <CheckCircle2 size={17} />}
+                    {isChecked && opt === selected && opt !== expected && <XCircle size={17} />}
                   </button>
                 );
               })}
@@ -191,7 +202,7 @@ export default function QuizRunner({
                 style={{ marginTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}
               >
                 <div>
-                  <strong>{isCorrect ? 'Chính xác!' : `Chưa đúng. Đáp án đúng: "${q.answer}"`}</strong>
+                  <strong>{isCorrect ? 'Chính xác!' : `Chưa đúng. Đáp án đúng: "${expected}"`}</strong>
                 </div>
                 {q.explanation && <div style={{ fontSize: '0.88rem' }}>Giải thích: {q.explanation}</div>}
               </div>

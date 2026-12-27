@@ -28,6 +28,7 @@ const SPECIALIZED_UNIT = {
         'It makes solar panels stop working.'
       ],
       correctIndex: 1,
+      answer: 'It may trigger unintended side effects like disrupted monsoon patterns.',
       explanation: 'Đoạn 2 nêu rõ: "critics warn of unintended consequences, such as disrupted monsoon patterns and moral hazard."'
     },
     {
@@ -35,6 +36,7 @@ const SPECIALIZED_UNIT = {
       prompt: 'In paragraph 2, the word "curb" is closest in meaning to:',
       options: ['accelerate', 'restrain', 'ignore', 'double'],
       correctIndex: 1,
+      answer: 'restrain',
       explanation: '"Curb extreme heatwaves" nghĩa là kiềm chế, hạn chế các đợt nắng nóng cực đoan (= restrain).'
     },
     {
@@ -47,6 +49,7 @@ const SPECIALIZED_UNIT = {
         'Moral hazard is no longer a risk.'
       ],
       correctIndex: 1,
+      answer: 'Emission reductions remain irreplaceable despite technological proposals.',
       explanation: '"technological fixes must never substitute for rapid reductions in greenhouse gas emissions."'
     }
   ],

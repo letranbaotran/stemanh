@@ -13,8 +13,43 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { api } from '../services/api';
+import { PDF_500_WORDS } from '../data/pdf500Vocabulary';
 
 const TURN_SECONDS = 15;
+
+function makeWordHint(word) {
+  const letters = (word || '').toUpperCase().split('');
+  return letters.map((ch, i) => (i === 0 || i === letters.length - 1 || i % 3 === 0 ? ch : '_')).join(' ');
+}
+
+function pickStageChallenges(level, offset, count = 3) {
+  const pool = PDF_500_WORDS.filter((w) => w.level === level && w.word.length >= 4 && w.word.length <= 12);
+  const picked = [];
+  for (let i = 0; i < count && pool.length > 0; i++) {
+    const item = pool[(offset + i * 3) % pool.length];
+    picked.push({
+      promptVi: `${item.viMeaning} (${item.pos})`,
+      hint: makeWordHint(item.word),
+      targetWord: item.word,
+      ipa: item.ipa
+    });
+  }
+  return picked;
+}
+
+function pickRewardWord(level, index) {
+  const pool = PDF_500_WORDS.filter((w) => w.level === level);
+  const item = pool[index % pool.length] || PDF_500_WORDS[0];
+  return {
+    word: item.word,
+    ipa: item.ipa,
+    pos: item.pos,
+    vi: item.viMeaning,
+    example: item.synonyms.length
+      ? `Đồng nghĩa: ${item.synonyms.join(', ')}${item.antonyms.length ? ` • Trái nghĩa: ${item.antonyms.join(', ')}` : ''}`
+      : 'Từ vựng lấy từ kho từ điển STEM ENGLISH.'
+  };
+}
 
 function PuddingMonsterSvg({ type }) {
   if (type === 'strawberry') {
@@ -140,87 +175,47 @@ function HeroCatSvg() {
 const MONSTERS = [
   {
     id: 'm-strawberry',
-    stage: 'Chặng 1: Đồng Cỏ Dâu Tây',
+    stage: 'Chặng 1: Đồng Cỏ Dâu Tây (A1–A2)',
     name: 'Pudding Dâu Tây',
     type: 'strawberry',
     badge: '🍓',
     maxHp: 100,
     xpReward: 50,
-    challenges: [
-      { promptVi: 'sự tự tin', hint: 'C _ N F _ D _ N C _', targetWord: 'confidence' },
-      { promptVi: 'kiến thức', hint: 'K _ O W _ E D _ E', targetWord: 'knowledge' },
-      { promptVi: 'thành công', hint: 'S _ C C _ S S', targetWord: 'success' }
-    ],
-    rewardWord: {
-      word: 'perseverance',
-      ipa: '/ˌpɜː.sɪˈvɪə.rəns/',
-      pos: 'noun',
-      vi: 'sự kiên trì, bền bỉ',
-      example: 'Perseverance helps students master English step by step.'
-    }
+    challenges: pickStageChallenges('A1-A2', 2, 4),
+    rewardWord: pickRewardWord('A1-A2', 25)
   },
   {
     id: 'm-blueberry',
-    stage: 'Chặng 2: Rừng Việt Quất',
+    stage: 'Chặng 2: Rừng Việt Quất (B1–B2)',
     name: 'Pudding Việt Quất',
     type: 'blueberry',
     badge: '🫐',
     maxHp: 120,
     xpReward: 65,
-    challenges: [
-      { promptVi: 'bền vững', hint: 'S _ S T _ I N _ B L _', targetWord: 'sustainable' },
-      { promptVi: 'môi trường', hint: 'E N _ I R _ N M _ N T', targetWord: 'environment' },
-      { promptVi: 'tái chế', hint: 'R E _ Y _ L E', targetWord: 'recycle' }
-    ],
-    rewardWord: {
-      word: 'resilient',
-      ipa: '/rɪˈzɪl.i.ənt/',
-      pos: 'adjective',
-      vi: 'kiên cường, phục hồi nhanh',
-      example: 'She stayed resilient even when the test was challenging.'
-    }
+    challenges: pickStageChallenges('B1-B2', 1, 4),
+    rewardWord: pickRewardWord('B1-B2', 14)
   },
   {
     id: 'm-caramel',
-    stage: 'Chặng 3: Bếp Bánh Caramel',
+    stage: 'Chặng 3: Bếp Bánh Caramel (C1–C2)',
     name: 'Pudding Caramel',
     type: 'caramel',
     badge: '🍮',
     maxHp: 140,
     xpReward: 80,
-    challenges: [
-      { promptVi: 'giả thuyết', hint: 'H Y _ O _ H _ S I S', targetWord: 'hypothesis' },
-      { promptVi: 'thí nghiệm', hint: 'E X _ E R _ M _ N T', targetWord: 'experiment' },
-      { promptVi: 'thuật toán', hint: 'A L _ O R _ T H M', targetWord: 'algorithm' }
-    ],
-    rewardWord: {
-      word: 'breakthrough',
-      ipa: '/ˈbreɪk.θruː/',
-      pos: 'noun',
-      vi: 'bước đột phá',
-      example: 'AI brings a major breakthrough in personalized learning.'
-    }
+    challenges: pickStageChallenges('C1-C2', 0, 4),
+    rewardWord: pickRewardWord('C1-C2', 21)
   },
   {
     id: 'm-boss',
-    stage: 'Chặng 4: Lâu Đài Vua Nho',
+    stage: 'Chặng 4: Lâu Đài Vua Nho (C1–C2 Boss)',
     name: 'Vua Pudding Nho',
     type: 'grape',
     badge: '👑',
     maxHp: 160,
     xpReward: 100,
-    challenges: [
-      { promptVi: 'đổi mới, sáng tạo', hint: 'I N _ O V _ T I _ E', targetWord: 'innovative' },
-      { promptVi: 'đáng kể, quan trọng', hint: 'S I _ N I F _ C A N T', targetWord: 'significant' },
-      { promptVi: 'chứng minh', hint: 'D E _ O N S _ R A T E', targetWord: 'demonstrate' }
-    ],
-    rewardWord: {
-      word: 'magnificent',
-      ipa: '/mæɡˈnɪf.ɪ.sənt/',
-      pos: 'adjective',
-      vi: 'tráng lệ, tuyệt vời',
-      example: 'The team delivered a magnificent English presentation.'
-    }
+    challenges: pickStageChallenges('C1-C2', 15, 4),
+    rewardWord: pickRewardWord('C1-C2', 42)
   }
 ];
 
@@ -329,9 +324,9 @@ export default function MonsterBattleArena({ onGainXp }) {
   const gameOver = playerHp <= 0;
   const isEnraged = monsterHp > 0 && monsterHp <= monster.maxHp * 0.4;
 
-  // 15-Second Turn Countdown Timer
+  // 15-Second Turn Countdown Timer (pauses cleanly while recording voice)
   useEffect(() => {
-    if (!inBattle || defeatedReward || gameOver) return undefined;
+    if (!inBattle || defeatedReward || gameOver || listening) return undefined;
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -350,7 +345,15 @@ export default function MonsterBattleArena({ onGainXp }) {
     }, 1000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inBattle, defeatedReward, gameOver, monsterIdx, challengeIdx, isEnraged]);
+  }, [inBattle, defeatedReward, gameOver, listening, monsterIdx, challengeIdx, isEnraged]);
+
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try { recognitionRef.current.abort(); } catch { /* ignore */ }
+      }
+    };
+  }, []);
 
   const speakWord = (text) => {
     if ('speechSynthesis' in window) {
@@ -451,35 +454,55 @@ export default function MonsterBattleArena({ onGainXp }) {
     const rec = new SpeechRec();
     rec.lang = 'en-US';
     rec.interimResults = false;
-    rec.maxAlternatives = 1;
+    rec.maxAlternatives = 3;
     recognitionRef.current = rec;
 
     rec.onstart = () => {
       setListening(true);
+      setSpeechResult(null);
       setBattleLog(`🎤 Đang nghe... Đọc to từ "${challenge.targetWord}"!`);
     };
 
     rec.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || '';
-      const score = computePronunciationScore(transcript, challenge.targetWord);
-      setSpeechResult({ transcript, score });
+      const altList = Array.from(event.results?.[0] || []);
+      let bestTranscript = altList[0]?.transcript || '';
+      let bestScore = computePronunciationScore(bestTranscript, challenge.targetWord);
 
-      if (score >= 60) {
-        const dmg = Math.round(45 + score * 0.45);
-        triggerHeroSkill(dmg, `Phát âm "${transcript}" (${score}%)!`, ultCharge >= 100);
+      for (const alt of altList) {
+        const sc = computePronunciationScore(alt.transcript, challenge.targetWord);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestTranscript = alt.transcript;
+        }
+      }
+
+      setSpeechResult({ transcript: bestTranscript, score: bestScore });
+
+      if (bestScore >= 60) {
+        const dmg = Math.round(45 + bestScore * 0.45);
+        triggerHeroSkill(dmg, `Phát âm "${bestTranscript}" (${bestScore}%)!`, ultCharge >= 100);
       } else {
         setTimeLeft(TURN_SECONDS);
-        triggerMonsterAttack(`🎤 "${transcript}" (${score}%). Cần ≥ 60% để tung chiêu!`);
+        triggerMonsterAttack(`🎤 "${bestTranscript || '...'}" (${bestScore}%). Cần ≥ 60% để tung chiêu!`);
       }
     };
 
-    rec.onerror = () => {
+    rec.onerror = (err) => {
       setListening(false);
-      setBattleLog('Không thu được giọng nói — bạn hãy điền từ để tấn công nhé!');
+      if (err?.error === 'not-allowed') {
+        setBattleLog('Trình duyệt đang chặn Micro. Hãy cấp quyền Micro hoặc điền từ để đánh!');
+      } else {
+        setBattleLog('Không thu được giọng nói — hãy thử nói lại hoặc điền từ để tấn công!');
+      }
     };
 
     rec.onend = () => setListening(false);
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      setListening(false);
+      setBattleLog('Micro đang bận, vui lòng thử lại sau 1 giây.');
+    }
   };
 
   const startStage = (idx) => {
