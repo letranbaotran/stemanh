@@ -551,21 +551,25 @@ export default function StudyPage({
 
       {track === 'advanced' && advView === 'academic' && (
         <div className="card">
-          <h3 style={{ marginBottom: '0.75rem' }}>Từ vựng học thuật (Academic Vocabulary)</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.85rem' }}>
+            <h3 style={{ margin: 0 }}>Từ vựng học thuật ({ACADEMIC_VOCABULARY.length} từ)</h3>
+            <span className="badge badge-purple">Đầy đủ loại từ • IPA • Nghĩa tiếng Việt</span>
+          </div>
           <div className="grid-2">
             {ACADEMIC_VOCABULARY.map((item) => (
-              <div key={item.word} style={{ padding: '0.9rem', borderRadius: 12, background: '#f5f3ff', border: '1px solid #c4b5fd' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <strong style={{ color: '#4c1d95' }}>{item.word}</strong>{' '}
+              <div key={item.word} style={{ padding: '0.95rem', borderRadius: 14, background: '#f5f3ff', border: '1px solid #c4b5fd' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    <strong style={{ color: '#4c1d95', fontSize: '1.05rem' }}>{item.word}</strong>
                     <span style={{ fontFamily: 'monospace', fontSize: '0.82rem', color: 'var(--text-muted)' }}>{item.ipa}</span>
+                    <span className="badge badge-purple">{item.pos}</span>
                   </div>
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => speakWord(item.word)}>
                     <Volume2 size={14} />
                   </button>
                 </div>
-                <div style={{ fontWeight: 700, margin: '0.3rem 0' }}>{item.vi}</div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>{item.example}</div>
+                <div style={{ fontWeight: 700, margin: '0.4rem 0', color: '#0f172a' }}>Nghĩa: {item.vi}</div>
+                <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>Ví dụ: {item.example}</div>
               </div>
             ))}
           </div>
