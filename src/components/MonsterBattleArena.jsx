@@ -17,29 +17,36 @@ import { PDF_500_WORDS } from '../data/pdf500Vocabulary';
 
 const TURN_SECONDS = 15;
 
+const USED_PUDDING_WORDS = new Set();
+
 function makeWordHint(word) {
   const letters = (word || '').toUpperCase().split('');
   return letters.map((ch, i) => (i === 0 || i === letters.length - 1 || i % 3 === 0 ? ch : '_')).join(' ');
 }
 
-function pickStageChallenges(level, offset, count = 3) {
-  const pool = PDF_500_WORDS.filter((w) => w.level === level && w.word.length >= 4 && w.word.length <= 12);
-  const picked = [];
-  for (let i = 0; i < count && pool.length > 0; i++) {
-    const item = pool[(offset + i * 3) % pool.length];
-    picked.push({
-      promptVi: `${item.viMeaning} (${item.pos})`,
-      hint: makeWordHint(item.word),
-      targetWord: item.word,
-      ipa: item.ipa
-    });
+function pickStageChallenges(level, count = 4) {
+  const allPool = PDF_500_WORDS.filter((w) => w.level === level && w.word.length >= 4 && w.word.length <= 12);
+  let available = allPool.filter((w) => !USED_PUDDING_WORDS.has(w.word));
+  if (available.length < count) {
+    allPool.forEach((w) => USED_PUDDING_WORDS.delete(w.word));
+    available = allPool;
   }
-  return picked;
+  const shuffled = [...available].sort(() => Math.random() - 0.5).slice(0, count);
+  shuffled.forEach((w) => USED_PUDDING_WORDS.add(w.word));
+  return shuffled.map((item) => ({
+    promptVi: `${item.viMeaning} (${item.pos})`,
+    hint: makeWordHint(item.word),
+    targetWord: item.word,
+    ipa: item.ipa
+  }));
 }
 
-function pickRewardWord(level, index) {
-  const pool = PDF_500_WORDS.filter((w) => w.level === level);
-  const item = pool[index % pool.length] || PDF_500_WORDS[0];
+function pickRewardWord(level) {
+  const allPool = PDF_500_WORDS.filter((w) => w.level === level);
+  const available = allPool.filter((w) => !USED_PUDDING_WORDS.has(w.word));
+  const pool = available.length > 0 ? available : allPool;
+  const item = pool[Math.floor(Math.random() * pool.length)] || PDF_500_WORDS[0];
+  USED_PUDDING_WORDS.add(item.word);
   return {
     word: item.word,
     ipa: item.ipa,
@@ -181,8 +188,8 @@ const MONSTERS = [
     badge: '🍓',
     maxHp: 100,
     xpReward: 50,
-    challenges: pickStageChallenges('A1-A2', 2, 4),
-    rewardWord: pickRewardWord('A1-A2', 25)
+    challenges: pickStageChallenges('A1-A2', 4),
+    rewardWord: pickRewardWord('A1-A2')
   },
   {
     id: 'm-blueberry',
@@ -192,8 +199,8 @@ const MONSTERS = [
     badge: '🫐',
     maxHp: 120,
     xpReward: 65,
-    challenges: pickStageChallenges('B1-B2', 1, 4),
-    rewardWord: pickRewardWord('B1-B2', 14)
+    challenges: pickStageChallenges('B1-B2', 4),
+    rewardWord: pickRewardWord('B1-B2')
   },
   {
     id: 'm-caramel',
@@ -203,8 +210,8 @@ const MONSTERS = [
     badge: '🍮',
     maxHp: 140,
     xpReward: 80,
-    challenges: pickStageChallenges('C1-C2', 0, 4),
-    rewardWord: pickRewardWord('C1-C2', 21)
+    challenges: pickStageChallenges('C1-C2', 4),
+    rewardWord: pickRewardWord('C1-C2')
   },
   {
     id: 'm-boss',
@@ -214,8 +221,8 @@ const MONSTERS = [
     badge: '👑',
     maxHp: 160,
     xpReward: 100,
-    challenges: pickStageChallenges('C1-C2', 15, 4),
-    rewardWord: pickRewardWord('C1-C2', 42)
+    challenges: pickStageChallenges('C1-C2', 4),
+    rewardWord: pickRewardWord('C1-C2')
   }
 ];
 
@@ -319,8 +326,11 @@ export default function MonsterBattleArena({ onGainXp }) {
   const [savedReward, setSavedReward] = useState(false);
   const recognitionRef = useRef(null);
 
+  const [stageChallenges, setStageChallenges] = useState(() => MONSTERS[0].challenges);
+  const [stageReward, setStageReward] = useState(() => MONSTERS[0].rewardWord);
+
   const monster = MONSTERS[monsterIdx];
-  const challenge = monster.challenges[challengeIdx % monster.challenges.length];
+  const challenge = stageChallenges[challengeIdx % stageChallenges.length];
   const gameOver = playerHp <= 0;
   const isEnraged = monsterHp > 0 && monsterHp <= monster.maxHp * 0.4;
 
@@ -409,13 +419,13 @@ export default function MonsterBattleArena({ onGainXp }) {
 
     if (nextHp === 0) {
       playSfx('win');
-      setDefeatedReward(monster.rewardWord);
+      setDefeatedReward(stageReward);
       setSavedReward(false);
       setDefeatedIds((prev) => (prev.includes(monster.id) ? prev : [...prev, monster.id]));
       setUnlockedCount((u) => Math.max(u, Math.min(MONSTERS.length, monsterIdx + 2)));
       if (onGainXp) onGainXp(monster.xpReward);
     } else {
-      setChallengeIdx((i) => (i + 1) % monster.challenges.length);
+      setChallengeIdx((i) => (i + 1) % stageChallenges.length);
       setTimeLeft(TURN_SECONDS);
     }
   };
@@ -507,6 +517,9 @@ export default function MonsterBattleArena({ onGainXp }) {
 
   const startStage = (idx) => {
     if (idx >= unlockedCount) return;
+    const lvl = idx === 0 ? 'A1-A2' : idx === 1 ? 'B1-B2' : 'C1-C2';
+    setStageChallenges(pickStageChallenges(lvl, 4));
+    setStageReward(pickRewardWord(lvl));
     setMonsterIdx(idx);
     setChallengeIdx(0);
     setMonsterHp(MONSTERS[idx].maxHp);

@@ -124,14 +124,27 @@ export default function SpecializedPracticeBox({ onRefreshState, onAskAi }) {
   const [activeSpeechId, setActiveSpeechId] = useState(null);
   const [speechScores, setSpeechScores] = useState({});
   const [speechStatus, setSpeechStatus] = useState('');
+  const [isSpeakingPassage, setIsSpeakingPassage] = useState(false);
   const recRef = useRef(null);
 
-  const speak = (text) => {
+  const stopSpeaking = () => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeakingPassage(false);
+  };
+
+  const speak = (text, trackPassage = false) => {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US';
       u.rate = 0.88;
+      if (trackPassage) {
+        setIsSpeakingPassage(true);
+        u.onend = () => setIsSpeakingPassage(false);
+        u.onerror = () => setIsSpeakingPassage(false);
+      }
       window.speechSynthesis.speak(u);
     }
   };
@@ -187,8 +200,18 @@ export default function SpecializedPracticeBox({ onRefreshState, onAskAi }) {
               <Target size={20} /> Bài Tập Chuyên Dụng (Đọc hiểu • Luyện từ • Phát âm)
             </h3>
           </div>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => speak(SPECIALIZED_UNIT.passage.join(' '))}>
-            <Volume2 size={14} /> Nghe toàn bài
+          <button
+            type="button"
+            className={`btn btn-sm ${isSpeakingPassage ? 'btn-accent' : 'btn-outline'}`}
+            onClick={() => {
+              if (isSpeakingPassage) {
+                stopSpeaking();
+              } else {
+                speak(SPECIALIZED_UNIT.passage.join(' '), true);
+              }
+            }}
+          >
+            <Volume2 size={14} /> {isSpeakingPassage ? 'Dừng đọc' : 'Nghe toàn bài'}
           </button>
         </div>
 

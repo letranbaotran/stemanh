@@ -1,6 +1,58 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Swords, Sparkles, Heart, Volume2, Clock, Flame } from 'lucide-react';
 import { PET_COMPANIONS, VOCAB_CARDS_A1_B2 } from '../data/cuteDungeonData';
+import { PDF_500_WORDS } from '../data/pdf500Vocabulary';
+import { CURATED_DICTIONARY } from '../data/vocabularyData';
+
+const USED_MOCHI_WORDS = new Set();
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getCombinedDictionaryPool() {
+  const map = new Map();
+  for (const v of VOCAB_CARDS_A1_B2) {
+    map.set(v.word.toLowerCase(), {
+      word: v.word,
+      ipa: v.ipa,
+      cefr: v.cefr || 'A2',
+      vi: v.vi,
+      emoji: v.emoji || '📘',
+      example: v.example || ''
+    });
+  }
+  for (const p of PDF_500_WORDS) {
+    if (!map.has(p.word)) {
+      map.set(p.word, {
+        word: p.displayWord || p.word,
+        ipa: p.ipa,
+        cefr: p.level || 'B1',
+        vi: p.viMeaning,
+        emoji: '📖',
+        example: p.synonyms.length ? `Đồng nghĩa: ${p.synonyms.join(', ')}` : 'Từ vựng trong kho từ điển.'
+      });
+    }
+  }
+  for (const c of Object.values(CURATED_DICTIONARY)) {
+    if (!map.has(c.word.toLowerCase())) {
+      map.set(c.word.toLowerCase(), {
+        word: c.word,
+        ipa: c.ipa || '',
+        cefr: 'B1',
+        vi: c.viMeaning || '',
+        emoji: '✨',
+        example: c.examples?.[0]?.en || ''
+      });
+    }
+  }
+  return Array.from(map.values());
+}
 
 function playBattleSfx(type) {
   try {
@@ -41,28 +93,36 @@ function playBattleSfx(type) {
 }
 
 function buildBattleQuestions(totalNeeded, worldCefr) {
-  const ordered = [
-    ...VOCAB_CARDS_A1_B2.filter((v) => v.cefr === worldCefr),
-    ...VOCAB_CARDS_A1_B2.filter((v) => v.cefr !== worldCefr)
-  ];
+  const fullPool = getCombinedDictionaryPool();
+  // Prefer words not yet used in this session; reset if pool exhausted
+  let available = fullPool.filter((v) => !USED_MOCHI_WORDS.has(v.word.toLowerCase()));
+  if (available.length < totalNeeded) {
+    USED_MOCHI_WORDS.clear();
+    available = fullPool;
+  }
+
+  const matching = shuffleArray(available.filter((v) => v.cefr === worldCefr));
+  const others = shuffleArray(available.filter((v) => v.cefr !== worldCefr));
+  const ordered = [...matching, ...others];
 
   const questions = [];
-  for (let i = 0; i < totalNeeded; i++) {
-    const card = ordered[i % ordered.length];
-    const distractors = VOCAB_CARDS_A1_B2.filter((x) => x.word !== card.word)
-      .sort(() => Math.random() - 0.5)
+  for (let i = 0; i < totalNeeded && i < ordered.length; i++) {
+    const card = ordered[i];
+    USED_MOCHI_WORDS.add(card.word.toLowerCase());
+
+    const distractors = shuffleArray(fullPool.filter((x) => x.word !== card.word && x.vi !== card.vi))
       .slice(0, 3)
       .map((x) => x.vi);
 
-    const options = [card.vi, ...distractors].sort(() => Math.random() - 0.5);
+    const options = shuffleArray([card.vi, ...distractors]);
 
     questions.push({
-      id: `vq-${card.word}-${i}`,
+      id: `vq-${card.word}-${Date.now()}-${i}`,
       card,
       prompt: `${card.emoji} Từ "${card.word}" (${card.ipa} • ${card.cefr}) có nghĩa là gì?`,
       options,
       answer: card.vi,
-      explanation: `"${card.word}" = ${card.vi}. Ví dụ: "${card.example}"`,
+      explanation: `"${card.word}" = ${card.vi}. ${card.example ? `(${card.example})` : ''}`,
       speak: card.word
     });
   }
@@ -77,14 +137,18 @@ export default function CuteBattleModal({ world, monster, character, onBattleEnd
 
   const questions = useMemo(
     () => buildBattleQuestions(requiredCorrect + 6, world.cefr),
-    [requiredCorrect, world.cefr]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [monster.id, requiredCorrect, world.cefr]
   );
 
   const droppedWord = useMemo(() => {
-    const matching = VOCAB_CARDS_A1_B2.filter((v) => v.cefr === world.cefr);
-    const list = matching.length > 0 ? matching : VOCAB_CARDS_A1_B2;
-    return list[Math.abs(monster.name.length + character.level) % list.length];
-  }, [monster.name, world.cefr, character.level]);
+    const fullPool = getCombinedDictionaryPool();
+    const fresh = shuffleArray(fullPool.filter((v) => !USED_MOCHI_WORDS.has(v.word.toLowerCase())));
+    const picked = fresh[0] || fullPool[Math.floor(Math.random() * fullPool.length)];
+    USED_MOCHI_WORDS.add(picked.word.toLowerCase());
+    return picked;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [monster.id, world.cefr]);
 
   const [qIdx, setQIdx] = useState(0);
   const [correctHits, setCorrectHits] = useState(0);
