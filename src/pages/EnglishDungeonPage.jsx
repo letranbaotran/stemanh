@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { DUNGEON_ROOMS, DUNGEON_ACHIEVEMENTS } from '../data/englishDungeonData';
 import CatBuddy from '../components/CatBuddy';
+import GameMusicPlayer from '../components/GameMusicPlayer';
 import MonsterBattleArena from '../components/MonsterBattleArena';
 import CuteDungeonPage from './CuteDungeonPage';
 import EnglishGamesPage from './EnglishGamesPage';
@@ -222,6 +223,9 @@ export default function EnglishDungeonPage({ onRefreshState }) {
           </div>
         </div>
       </div>
+
+      {/* GAME BACKGROUND MUSIC PLAYER */}
+      <GameMusicPlayer />
 
       {/* MODE SWITCHER: MONSTER BATTLE vs 3D MOCHI DUNGEON vs DUNGEON ROOMS */}
       <div className="tabs" style={{ marginBottom: 0 }}>
